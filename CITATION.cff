@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, formal proofs, or empirical datasets in your research, please cite our canonical works below."
 type: software
-title: "WERRobotics: Zero-Memory Procedural System-1 Edge AI & Embedded Robotics Core"
-abstract: "WERRobotics: Zero-Memory Procedural System-1 Edge AI & Embedded Robotics Core — Official open-science repository, machine-checked Lean 4 formal verification proofs, and reproducible datasets in the WERR & ITouch Systems scientific corpus."
+title: "WERRobotics: Constant-Storage Procedural System-1 Edge AI & Embedded Robotics Core"
+abstract: "WERRobotics: Constant-Storage Procedural System-1 Edge AI & Embedded Robotics Core — Official open-science repository, machine-checked Lean 4 formal verification proofs, and reproducible datasets in the WERR & ITouch Systems scientific corpus."
 authors:
   - family-names: "Dagli"
     given-names: "Volkan"
@@ -38,7 +38,7 @@ identifiers:
 keywords:
   - "procedural boundary dynamics"
   - "polynomial escape dynamics"
-  - "zero-storage neural synthesis"
+  - "constant-storage neural synthesis"
   - "lean4 formal verification"
   - "on-chain ai oracle"
   - "werr"

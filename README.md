@@ -6,7 +6,7 @@
   <img src="assets/werr_logo_core_fav_trans.svg" alt="werr Core 3D Crystal Logo" width="150" height="150" />
 </p>
 
-# 🤖 WERRobotics: Zero-Memory Procedural System-1 Edge AI & Embedded Robotics Core (`v0.5.1`)
+# 🤖 WERRobotics: Constant-Storage Procedural System-1 Edge AI & Embedded Robotics Core (`v0.5.1`)
 
 [![License: BSL 1.1 (ITouch Systems)](https://img.shields.io/badge/License-BSL%201.1%20(ITouch%20Systems)-blue.svg)](./LICENSE)
 [![Patent Pending: TR 2026/016285 | 016633](https://img.shields.io/badge/Patent%20Pending-TR%202026%2F016285%20%7C%20016633-9333ea.svg)](./LICENSE)
@@ -71,7 +71,7 @@ GAP-0331 Status: PASSED | Units: {1: 1, 2: 5, 4: 7, 5: 2, 7: 4, 8: 8}
 
 ## 🌟 Vision & Executive Summary
 
-**`WERRobotics`** is the official **Physical Edge AI & Embedded Robotics** repository of the **WERR** ecosystem, integrating the **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** zero-memory System-1 fractal decision engine and its canonical complex quadratic boundary seeds ($\partial\mathcal{M}$, Procedural Boundary Dynamics) directly into bare-metal **8-bit AVR (Arduino Uno / Nano / Mega 2560)** and **32-bit (ESP32 / STM32)** robotic hardware developed in collaboration with **[Prenses Metin (`@PrensesMTN`)](https://github.com/PrensesMTN)** and **Burak Salar**.
+**`WERRobotics`** is the official **Physical Edge AI & Embedded Robotics** repository of the **WERR** ecosystem, integrating the **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** constant-storage System-1 fractal decision engine and its canonical complex quadratic boundary seeds ($\partial\mathcal{M}$, Procedural Boundary Dynamics) directly into bare-metal **8-bit AVR (Arduino Uno / Nano / Mega 2560)** and **32-bit (ESP32 / STM32)** robotic hardware developed in collaboration with **[Prenses Metin (`@PrensesMTN`)](https://github.com/PrensesMTN)** and **Burak Salar**.
 
 Conventional embedded robotics sketches rely on brittle binary thresholds (e.g., `if (distance > 15)`) and blind blocking delays (`delay(400)`), which suffer from nodal deadlocks in symmetric corners and noisy environments. Conversely, conventional TinyML neural networks struggle to fit weight tensors into the `2 KB SRAM` of an Arduino Uno (`ATmega328P`).
 
@@ -90,7 +90,7 @@ flowchart LR
         S4["LSM303 3-Axis Accelerometer<br/>(I2C SDA=A4, SCL=A5)<br/>Posture and Fall Triage"]
     end
 
-    subgraph KERNEL ["2. WerrCoreEdge.h (Zero-Memory System-1 Kernel)"]
+    subgraph KERNEL ["2. WerrCoreEdge.h (Constant-Storage System-1 Kernel)"]
         P["Tangent Plane Projection<br/>DomainGate (0.45/zoom)<br/>c_eff = (cx + dx) + i(cy + dy)"]
         T["3-Point Tripod Sampling<br/>(0.60x, 1.00x, 1.60x)<br/>+ Gaussian CDF Boundary Correction"]
         Q["4-Quadrant Weights (Q1..Q4)<br/>+ 4-Tier Gaussian Risk Kernel<br/>(-0.85, +0.25, +1.15, +2.80)"]
@@ -210,7 +210,7 @@ Every hyperparameter of `pCwOrM/werr` (`v0.5.1`) has been audited and configured
 
 ## 📊 BEFORE (Raw Sketches) vs. AFTER (WERR Edge AI) Production Comparison Matrix
 
-In the WERRobotics ecosystem, the foundational robotics sketches authored by Prenses Metin (`@PrensesMTN`) under `raw/` were reinforced with `pCwOrM/werr` v0.5.1 Zero-Memory System-1 kernel, elevating bare-metal hobbyist Arduino code into production-grade, fault-tolerant edge AI firmware (`firmware/`).
+In the WERRobotics ecosystem, the foundational robotics sketches authored by Prenses Metin (`@PrensesMTN`) under `raw/` were reinforced with `pCwOrM/werr` v0.5.1 Constant-Storage System-1 kernel, elevating bare-metal hobbyist Arduino code into production-grade, fault-tolerant edge AI firmware (`firmware/`).
 
 The comparative matrix below is verified by a **10,000-step realistic Monte Carlo robotics benchmark (`sim/bench_prod_realism.py`)** and closed-loop **Hardware-in-the-Loop (HIL) parity testing (`sim/verify_edge_parity.py`)**:
 
@@ -249,7 +249,7 @@ WERRobotics/
 │   └── robot_el_backend/main.py              # ESP32-CAM + MediaPipe WebSocket robotic hand backend
 ├── src/
 │   └── WerrCoreEdge/
-│       └── WerrCoreEdge.h                    # [PHASE 1] WERR v0.5.1 C/C++11 Zero-Memory Edge AI Kernel
+│       └── WerrCoreEdge.h                    # [PHASE 1] WERR v0.5.1 C/C++11 Constant-Storage Edge AI Kernel
 ├── firmware/                                 # [PHASE 2] WERR-Seed-Integrated Edge AI Arduino Firmware
 │   ├── werr_engelden_kacan/
 │   │   └── werr_engelden_kacan.ino           # iot_safety + game_combat + 4-Tier Gaussian & Cadence Robot
@@ -307,7 +307,7 @@ All monographs, formal Lean 4 specifications, and empirical datasets across the 
 | **02** | **Paper 2: OED** | Orbital Error Dynamics, Ephemeral Parameter Resonance & CD4+ Gating (v1) | [**`10.5281/zenodo.22900464`**](https://doi.org/10.5281/zenodo.22900464) | [`10.5281/zenodo.22900465`](https://doi.org/10.5281/zenodo.22900465) | [`arXiv:2609.30115`](https://arxiv.org/abs/2609.30115) • [🤗 HF Paper](https://huggingface.co/papers/2609.30115) *(Verified)* • `TR 2026/016285` | [`pCwOrM/fractal-neural-synthesis`](https://github.com/pCwOrM/fractal-neural-synthesis) |
 | **03** | **Paper 3: WERR Map** | Universal Natural Language Decision Map & Real-Time Edge Triage (v2) | [**`10.5281/zenodo.22867425`**](https://doi.org/10.5281/zenodo.22867425) | [`10.5281/zenodo.22939253`](https://doi.org/10.5281/zenodo.22939253) | [`arXiv:2609.25498`](https://arxiv.org/abs/2609.25498) • [🤗 HF Paper](https://huggingface.co/papers/2609.25498) • [🤗 HF Dataset](https://huggingface.co/datasets/pCwOrM/werr_open_decisions) | [`pCwOrM/werr`](https://github.com/pCwOrM/werr) • [`pCwOrM/answerr`](https://github.com/pCwOrM/answerr) |
 | **04** | **Paper 4: Werracle** | Constant-Storage EVM Procedural Oracles, Multi-Chain OEV Surveillance & Formal Models (v2.0) | [**`10.5281/zenodo.22942598`**](https://doi.org/10.5281/zenodo.22942598) | [`10.5281/zenodo.24732862`](https://doi.org/10.5281/zenodo.24732862) | [`arXiv:2609.30719`](https://arxiv.org/abs/2609.30719) • [**SSRN: 7626279**](https://papers.ssrn.com/abstract=7626279) • [🤗 HF Paper](https://huggingface.co/papers/2609.30719) | [`pCwOrM/werracle`](https://github.com/pCwOrM/werracle) • [`pCwOrM/werralem`](https://github.com/pCwOrM/werralem) |
-| **05** | **Paper 5: Formal Lean 4** | Zero-Storage Procedural Synthesis: Lean 4 Verification & 40-Core Validation | [**`10.5281/zenodo.22774934`**](https://doi.org/10.5281/zenodo.22774934) | [`10.5281/zenodo.22867037`](https://doi.org/10.5281/zenodo.22867037) | [`arXiv:2609.33066`](https://arxiv.org/abs/2609.33066) • [🤗 HF Paper](https://huggingface.co/papers/2609.33066) • **Lean 4 (`10 Theorems, 0 sorry`)** | [`pCwOrM/werr`](https://github.com/pCwOrM/werr) • [`pCwOrM/werracle`](https://github.com/pCwOrM/werracle) |
+| **05** | **Paper 5: Formal Lean 4** | Constant-Storage Procedural Synthesis: Lean 4 Verification & 40-Core Validation | [**`10.5281/zenodo.22774934`**](https://doi.org/10.5281/zenodo.22774934) | [`10.5281/zenodo.22867037`](https://doi.org/10.5281/zenodo.22867037) | [`arXiv:2609.33066`](https://arxiv.org/abs/2609.33066) • [🤗 HF Paper](https://huggingface.co/papers/2609.33066) • **Lean 4 (`10 Theorems, 0 sorry`)** | [`pCwOrM/werr`](https://github.com/pCwOrM/werr) • [`pCwOrM/werracle`](https://github.com/pCwOrM/werracle) |
 | **06** | **Paper 6: GAP-Lean4** | Machine-Checked Computational Group Theory: Schreier-Sims & BSGS Sifting (v2) | [**`10.5281/zenodo.23092708`**](https://doi.org/10.5281/zenodo.23092708) | [`10.5281/zenodo.23156544`](https://doi.org/10.5281/zenodo.23156544) | [`arXiv:2609.38492`](https://arxiv.org/abs/2609.38492) • [🤗 HF Paper](https://huggingface.co/papers/2609.38492) • **Lean 4 (`35 Theorems, 0 sorry`)** | [`pCwOrM/gap-lean4-port`](https://github.com/pCwOrM/gap-lean4-port) |
 | **07** | **Paper 7: Black Hole v5** | Unitary Black Hole Page Curve via Dynamical Horizon Orbifolds & GKP Stabilizers (v5) | [**`10.5281/zenodo.22961999`**](https://doi.org/10.5281/zenodo.22961999) | [`10.5281/zenodo.23072120`](https://doi.org/10.5281/zenodo.23072120) | `S(t=1) = 0.00` · `Tr(ρ²) = 1.00` · `R² = 0.9822` · **573× Stress Quench** • **Lean 4 (`10 Theorems`)** | [`pCwOrM/fractal-neural-synthesis`](https://github.com/pCwOrM/fractal-neural-synthesis) • [`pCwOrM/werr`](https://github.com/pCwOrM/werr) |
 | **08** | **Paper 8: WerrSoma** | Bio-Synthetic Neuromorphic Interfacing with 158K-Neuron *Drosophila* Connectome (v1) | [**`10.5281/zenodo.22996625`**](https://doi.org/10.5281/zenodo.22996625) | [`10.5281/zenodo.22996626`](https://doi.org/10.5281/zenodo.22996626) | `arXiv:submit/8161759` • [Live 3D Portal (`werrsoma.answerr.me`)](https://werrsoma.answerr.me/) • `TR 2026/016633` | [`Lexovian/WerrSoma`](https://github.com/Lexovian/WerrSoma) • [`pCwOrM/WerrSoma`](https://github.com/pCwOrM/WerrSoma) |
