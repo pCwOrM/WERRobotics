@@ -2,7 +2,7 @@
 
 > 🌐 **Language**: **[🇬🇧 English](WERR_EDGE_ARCHITECTURE.md)** | **[🇹🇷 Türkçe](WERR_EDGE_ARCHITECTURE_TR.md)**
 
-This document details how the Zero-Memory System-1 decision engine from **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** is mapped onto bare-metal microcontrollers (`ATmega328P`, `ATmega2560`, `ESP32`), why each hyperparameter profile is optimal for its target robotic platform, and how physical sensor streams are projected onto canonical Mandelbrot boundary seeds ($\partial\mathcal{M}$).
+This document details how the Constant-Storage (O(1) / 24-Byte) System-1 decision engine from **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** is mapped onto bare-metal microcontrollers (`ATmega328P`, `ATmega2560`, `ESP32`), why each hyperparameter profile is optimal for its target robotic platform, and how physical sensor streams are projected onto canonical complex quadratic boundary seeds ($\partial\mathcal{M}$).
 
 ---
 
@@ -12,7 +12,7 @@ The `pCwOrM/werr` (`v0.5.1`) engine exposes a rich parameter manifold (`resoluti
 
 In `WerrCoreEdge.h`, these parameters are pre-calibrated into four `WerrConfig` profiles aligned with each robot's physical purpose:
 
-1. **Resolution (`resolution`) & Iteration Depth (`max_iter`) — Tesla 3-6-9 Harmonic Symmetry**:
+1. **Resolution (`resolution`) & Iteration Depth (`max_iter`) — Z/9Z Modular Residue Ring Symmetry**:
    - **Obstacle Avoidance Robot (`WERR_CFG_OBSTACLE_REFLEX`)** & **Market Robot (`WERR_CFG_MARKET_ROUTER`)**: Wheeled collision avoidance requires `< 1.5 ms` loop latency. Choosing `resolution = 6` ($6 \times 6 = 36$ pixels/scale, $108$ pixels across the 3-Point Tripod) and `max_iter = 18` ($2 \times 9$) preserves exact **$\mathbb{Z}/9\mathbb{Z}$ (digital root 9)** harmonic symmetry while executing in **`~1.15 ms`** on a 16 MHz 8-bit ATmega328P.
    - **Biomimetic Bionic Butterfly (`WERR_CFG_BIONIC_KINEMATICS`)**: Wing flapping is a multi-second sinusoidal kinematic stroke where spatial granularity across the 4 quadrants ($Q_1..Q_4$) governs stroke smoothness. Thus `resolution = 12` ($12 \times 12 = 144$ pixels, digital root $9$) and the canonical **`max_iter = 36`** ($4 \times 9$) are selected.
    - **32-Bit FPU Microcontrollers (`WERR_CFG_ESP32_CANONICAL`)**: Uses exact desktop parity (`resolution = 36, max_iter = 36`).

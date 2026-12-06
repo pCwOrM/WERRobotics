@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * WerrCoreEdge.h — WERR v0.5.1 Zero-Memory System-1 Edge AI Kernel for Arduino
+ * WerrCoreEdge.h — WERR v0.5.1 Constant-Storage (O(1) / 24-Byte) Edge AI Kernel
  * ============================================================================
  * Canonical Repository : https://github.com/pCwOrM/werr
  * Edge Robotics Repo   : https://github.com/pCwOrM/WERRobotics
@@ -18,7 +18,7 @@
  *
  *   - 0 Bytes Dynamic Heap Allocation (No malloc / new / std::vector)
  *   - < 128 Bytes Stack Footprint
- *   - All 8 Canonical Mandelbrot Boundary Seeds synced with pCwOrM/werr v0.5.1
+ *   - All 8 Canonical Complex Quadratic Boundary Seeds (dM) synced with werr v0.5.1
  *   - Full Parametric Parity with WerrEngine & DomainGate (v0.5.1):
  *       * 3-Point Multi-Scale Tripod {0.60x, 1.00x, 1.60x}, weights {0.25, 0.50, 0.25}
  *       * Gaussian CDF Boundary Truncation Correction (bandwidth=0.12, omega>=0.45)
@@ -26,7 +26,7 @@
  *       * Cadence Supercritical Pitchfork Bifurcation (lambda, alpha=0.50, beta, tau=0.85)
  *       * Calibrated Choice Softmax Temperature (temp_choice = 1.25)
  *       * Homeostatic EMA Dynamic Calibration (ema_alpha = 0.15, clamp [0.25, 0.75])
- *       * GAP-0331 Constructive Z/9Z Modular Invariants (Tesla 3-6-9 Harmonic Algebra)
+ *       * GAP-0331 Constructive Z/9Z Modular Residue Ring Invariants
  * ============================================================================
  */
 
@@ -119,7 +119,7 @@ struct WerrConfig {
 /**
  * Profile 1: WERR_CFG_OBSTACLE_REFLEX (werr_engelden_kacan.ino)
  * Purpose: High-speed ultrasonic collision triage & symmetric corner deadlock breaking.
- *   - res=6 (6x6 = 36 pixels per scale, 108 pixels Tripod total — Tesla 3-6-9 harmonic)
+ *   - res=6 (6x6 = 36 pixels per scale, 108 pixels Tripod total — Z/9Z modular harmonic)
  *   - max_iter=18 (2 x 9 harmonic depth, ~1.15 ms on 16 MHz ATmega328P)
  *   - tripod=true, [1,1,1] sharpness=2.2, reinforced Cadence (lambda=0.22, beta=0.28)
  */
@@ -207,7 +207,7 @@ static const WerrConfig WERR_CFG_ESP32_CANONICAL = {
  * Profile 5: WERR_CFG_BIPED_HUMANOID (werr_teknobot.ino)
  * Purpose: Multi-Sensor bipedal companion robot (Otto / Teknobot humanoid).
  *   - Real-time fusion of Posture (LSM303), Proximity (HC-SR04), Light (LDR), and Sound.
- *   - res=6 (6x6 = 36 pixels, Tesla 3-6-9 harmonic, ultra-fast 1.15ms reflex loop).
+ *   - res=6 (6x6 = 36 pixels, Z/9Z modular harmonic, ultra-fast 1.15ms reflex loop).
  *   - max_iter=18 (2x9 depth for real-time ATmega328P Bare-Metal responsiveness).
  *   - tripod=true, [1,1,1] sharpness=2.2, Cadence (lambda=0.20, alpha=0.50, beta=0.22).
  */
@@ -293,7 +293,7 @@ static inline float werrNormalCdf(float z) {
 
 /**
  * Boundary weight inverse W(u, h) = 1 / omega(u, h) on [0, 1] (arXiv:1810.11107).
- * Compensates for escape-time truncation near the Mandelbrot boundary dM.
+ * Compensates for polynomial escape-time truncation near the boundary dM.
  */
 static inline float werrBoundaryWeight(float u, float bandwidth = 0.12f) {
     float uc = werrClamp(u, 0.0f, 1.0f);
@@ -305,7 +305,7 @@ static inline float werrBoundaryWeight(float u, float bandwidth = 0.12f) {
 }
 
 // ============================================================================
-// 5. MANDELBROT PATCH & 3-POINT TRIPOD KERNEL
+// 5. COMPLEX QUADRATIC BOUNDARY PATCH & 3-POINT TRIPOD KERNEL
 // ============================================================================
 
 static inline void werrComputeSingleScale(
@@ -681,7 +681,7 @@ public:
 };
 
 // ============================================================================
-// 8. GAP-0331 CONSTRUCTIVE Z/9Z MODULAR ALGEBRA (Tesla 3-6-9 Harmonic Phase)
+// 8. GAP-0331 CONSTRUCTIVE Z/9Z MODULAR RESIDUE RING ALGEBRA
 // ============================================================================
 
 static inline bool werrIsUnitMod9(int16_t a) {

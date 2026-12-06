@@ -2,7 +2,7 @@
 
 > 🌐 **Dil Seçimi**: **[🇹🇷 Türkçe](WERR_EDGE_ARCHITECTURE_TR.md)** | **[🇬🇧 English](WERR_EDGE_ARCHITECTURE.md)**
 
-Bu belge, **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** deposundaki Sıfır-Bellek Sistem-1 karar çekirdeğinin gömülü mikrodenetleyicilere (`ATmega328P`, `ATmega2560`, `ESP32`) nasıl aktarıldığını, tüm çekirdek parametrelerinin neden bu değerlerle seçildiğini ve fiziksel sensör verilerinin Mandelbrot sınır tohumları ($\partial\mathcal{M}$) üzerinden nasıl motor/servo komutlarına dönüştüğünü açıklar.
+Bu belge, **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** deposundaki Sabit-Depolamalı (O(1) / 24-Bayt) Sistem-1 karar çekirdeğinin gömülü mikrodenetleyicilere (`ATmega328P`, `ATmega2560`, `ESP32`) nasıl aktarıldığını, tüm çekirdek parametrelerinin neden bu değerlerle seçildiğini ve fiziksel sensör verilerinin karmaşık kuadratik sınır tohumları ($\partial\mathcal{M}$) üzerinden nasıl motor/servo komutlarına dönüştüğünü açıklar.
 
 ---
 
@@ -12,7 +12,7 @@ Bu belge, **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** deposunda
 
 Gömülü robotikte bu parametrelerin her biri donanımın fiziksel varoluş amacına göre şöyle optimize edilmiştir:
 
-1. **Çözünürlük (`resolution`) ve İterasyon (`max_iter`) — Tesla 3-6-9 Harmonik Uyumu**:
+1. **Çözünürlük (`resolution`) ve İterasyon (`max_iter`) — Z/9Z Modüler Kalan Halkası Uyumu**:
    - **Engelden Kaçan Robot (`WERR_CFG_OBSTACLE_REFLEX`)** ve **Market Robotu (`WERR_CFG_MARKET_ROUTER`)**: Tekerlekli bir araçta en kritik gereksinim **döngü gecikmesinin (latency) `< 1.5 ms`** altında kalmasıdır. `resolution = 6` ($6 \times 6 = 36$ piksel/ölçek, 3-noktalı Tripod ile toplam $108$ piksel) ve `max_iter = 18` ($2 \times 9$) seçildiğinde hem $36, 108, 18$ sayılarının tamamı **$\mathbb{Z}/9\mathbb{Z}$ (dijital kök 9)** harmonik simetrisini korur hem de 16 MHz Arduino Uno üzerinde tek karar adımı **`~1.15 ms`** içinde tamamlanır.
    - **Biyomimetik Biyonik Kelebek (`WERR_CFG_BIONIC_KINEMATICS`)**: Kanat çırpma eylemi doğası gereği saniyeler süren sinüzoidal bir kinematik harekettir; burada milisaniye-altı hızdan ziyade **4-Kadran oranlarının ($Q_1..Q_4$) ince uzamsal hassasiyeti** önemlidir. Bu nedenle `resolution = 12` ($12 \times 12 = 144$ piksel, dijital kök $1+4+4=9$) ve `pCwOrM/werr` kanonik derinliği olan **`max_iter = 36`** ($4 \times 9$) kullanılmıştır.
    - **ESP32 / 32-bit FPU (`WERR_CFG_ESP32_CANONICAL`)**: Donanımsal kayan nokta birimine (FPU) ve 240 MHz hıza sahip kartlar için sunucuyla birebir aynı olan **`resolution = 36, max_iter = 36`** profili hazır tanımlanmıştır.
