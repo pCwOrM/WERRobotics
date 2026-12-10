@@ -142,6 +142,7 @@ Aşağıdaki sonuçlar, **10.000 adımlık gerçekçi Monte Carlo robotik simül
 | **Pazar / Çizgi Yönlendirme (Market)** | Kesintili ve titreşimli `delay` duraklamaları | Kesintisiz Smart-Router kadran dağılımı + LCD telemetri | **🛒 Sarsıntısız, Akıcı Otonom Navigasyon** |
 | **İki Ayaklı İnsansı Denge (Teknobot)** | Sert ivmeölçer eşikleri; yürüme adımında sahte alarm | `WERR_SEED_SECURITY_GUARD` ile dinamik postür & devrilme koruması | **🤖 Sahte Alarmsız Kararlı Denge & Flail Alarmı** |
 | **Servo Reset Koruması (Anti-Brownout)** | 6 servo eşzamanlı çekimde voltaj çökmesi / MCU reset | Faz kademeli mikro-ofset servo sürüşü (inrush dalgası <%40) | **⚡ Donanım Resetlenmesi Tamamen Engellendi** |
+| **Kablosuz Deniz Dümeni (`pico-dumen-hub`)** | `±250 °/s` kırpılma, `SoftI2C`, bloklayıcı kalibrasyon, EDNS0 DNS çökmesi ve soket sızıntısı | **Donanımsal `I2C(0)` @ 400 kHz, `±1000 °/s` + 44 Hz DLPF, EDNS0 DNS, WERR Cadence Otopilot, Paper 16 GPS Spoof Kalkanı (`TR 2026/020266`), 2. Pico Kablosuz Gaz Kolu & Lean 4 (`12 Teorem, 0 sorry`)** | **⛵ Sergi & Saha Düzeyi Deniz Sibernetiği (`firmware/werr_pico_dumen_hub/`)** |
 
 ---
 

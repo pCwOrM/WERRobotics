@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Dümen Kontrol Merkezi</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none}
+  body{background:#071318;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;overflow:hidden}
+  .topbar{position:fixed;top:0;left:0;right:0;height:54px;background:rgba(10,25,31,.92);border-bottom:1px solid rgba(212,175,55,.25);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:20}
+  .status{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600}
+  .dot{width:10px;height:10px;border-radius:50%;background:#ef4444}
+  .dot.on{background:#10b981;box-shadow:0 0 10px #10b981}
+  .btn{background:#134e4a;color:#f8fafc;border:1px solid rgba(212,175,55,.4);padding:7px 14px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer}
+  .btn:hover{background:#0f766e}
+  .btn-gold{background:linear-gradient(135deg,#b45309,#d97706);border:none}
+
+  /* ANA MENÜ (3 BUTON) */
+  #hubView{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:70px 20px 20px;gap:20px}
+  .hub-title{text-align:center;margin-bottom:6px}
+  .hub-title h1{font-size:1.5rem;color:#fbbf24;letter-spacing:.5px}
+  .hub-title p{font-size:.88rem;color:#94a3b8;margin-top:4px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;width:100%;max-width:860px}
+  .card{background:linear-gradient(160deg,#0f292e,#09191f);border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:24px;cursor:pointer;transition:transform .15s,border-color .15s;display:flex;flex-direction:column;gap:10px}
+  .card:hover{transform:translateY(-4px);border-color:#fbbf24}
+  .card-icon{font-size:2rem}
+  .card h2{font-size:1.15rem;color:#f8fafc}
+  .card p{font-size:.83rem;color:#94a3b8;line-height:1.4}
+
+  /* ORTAK GÖRÜNÜM YAPISI */
+  .view{display:none;width:100vw;height:100vh;padding-top:54px}
+  .view.active{display:flex}
+
+  /* MOD 1: ZAR / ÇARKIFELEK */
+  #diceView{flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:64px 16px 16px}
+  .wheel-wrap{position:relative;width:290px;height:290px;display:flex;align-items:center;justify-content:center}
+  .pointer{position:absolute;top:-14px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid #fbbf24;z-index:5;filter:drop-shadow(0 2px 4px #000)}
+  #diceCanvas{width:290px;height:290px;border-radius:50%;box-shadow:0 0 30px rgba(0,0,0,.6)}
+  .dice-result{background:rgba(15,41,46,.9);border:1px solid #fbbf24;padding:12px 24px;border-radius:12px;text-align:center;min-width:250px}
+  .dice-result span{display:block;font-size:.78rem;color:#94a3b8}
+  .dice-result strong{font-size:1.35rem;color:#fbbf24}
+
+  /* MOD 2: GEMİ SİMÜLATÖRÜ */
+  #simView{position:relative;padding-top:0}
+  #simCanvas{width:100%;height:100%;display:block}
+  .sim-hud{position:fixed;top:66px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;gap:8px;flex-wrap:wrap}
+  .pill{background:rgba(10,25,31,.85);border:1px solid rgba(56,189,248,.3);padding:7px 12px;border-radius:10px;font-size:.82rem;pointer-events:auto;display:flex;align-items:center;gap:10px}
+
+  /* MOD 3: LAMBA KONTROL */
+  #lampView{flex-direction:column;align-items:center;justify-content:center;padding:70px 20px 20px;gap:16px}
+  .lamp-box{background:#0f292e;border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:20px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px}
+  .lamp-row{display:flex;gap:8px}
+  input[type="text"]{flex:1;background:#071318;border:1px solid #334155;color:#fff;padding:9px 12px;border-radius:8px;font-family:monospace}
+  .bulb{width:84px;height:84px;border-radius:50%;margin:6px auto;background:#1e293b;border:2px solid #475569;transition:all .15s}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="status"><div id="dot" class="dot"></div><span id="stTxt">Bağlanıyor...</span></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn" onclick="zero()">Merkezi Sıfırla</button>
+    <button id="homeBtn" class="btn btn-gold" style="display:none" onclick="openView('hubView')">Ana Menü</button>
+  </div>
+</div>
+
+<!-- ANA MENÜ: 3 MOD SEÇİMİ -->
+<div id="hubView">
+  <div class="hub-title">
+    <h1>DÜMEN KONTROL MERKEZİ</h1>
+    <p>Kullanmak istediğiniz çalışma modunu seçin</p>
+  </div>
+  <div class="cards">
+    <div class="card" onclick="openView('diceView')">
+      <div class="card-icon">🎲</div>
+      <h2>1. Zar & Çarkıfelek Modu</h2>
+      <p>Dümeni hızlıca çevirip bırakın; yavaşlayıp durduğunda şans dilimini veya zar sonucunu belirlesin.</p>
+    </div>
+    <div class="card" onclick="openView('simView')">
+      <div class="card-icon">⛵</div>
+      <h2>2. Gemi Simülatörü</h2>
+      <p>Sabit seyir hızında dümen açısıyla gemiyi yönlendirin ve denizdeki şamandıraları toplayın.</p>
+    </div>
+    <div class="card" onclick="openView('lampView')">
+      <div class="card-icon">💡</div>
+      <h2>3. Ağdaki Lambalar</h2>
+      <p>Yerel ağdaki akıllı lambaları açıp kapatın veya dümeni çevirerek ışık şiddetini ayarlayın.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MOD 1: ZAR / ÇARKIFELEK -->
+<div id="diceView" class="view">
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="diceCanvas" width="290" height="290"></canvas>
+  </div>
+  <div class="dice-result">
+    <span id="diceState">Dümeni hızlıca çevirin!</span>
+    <strong id="diceVal">-</strong>
+  </div>
+</div>
+
+<!-- MOD 2: GEMİ SİMÜLATÖRÜ -->
+<div id="simView" class="view">
+  <canvas id="simCanvas"></canvas>
+  <div class="sim-hud">
+    <div class="pill">
+      <label><input type="checkbox" id="inv"> Ters Yön</label>
+      <span>Açılış: <b id="angTxt">0.0°</b></span>
+    </div>
+    <div class="pill" style="font-family:monospace">
+      <span>SKOR: <b id="sc" style="color:#38bdf8">0</b></span>
+      <span>ROTA: <b id="hd" style="color:#38bdf8">000°</b></span>
+    </div>
+  </div>
+</div>
+
+<!-- MOD 3: LAMBA KONTROL -->
+<div id="lampView" class="view">
+  <div class="lamp-box">
+    <h3 style="color:#fbbf24">Yerel Ağ Lamba Kontrolü</h3>
+    <p style="font-size:.8rem;color:#94a3b8">Ağdaki ESP/Tasmota/WLED lambanın IP adresini girin. Dümeni çevirerek parlaklığı değiştirebilirsiniz.</p>
+    <div class="lamp-row">
+      <input type="text" id="lampIp" placeholder="Örn: 192.168.4.2 veya 192.168.1.50">
+      <button class="btn" onclick="toggleLamp()">Aç / Kapat</button>
+    </div>
+    <div id="bulbVis" class="bulb"></div>
+    <div style="text-align:center;font-family:monospace;font-size:.9rem">
+      Dümen Dimmer Seviyesi: <b id="dimTxt" style="color:#fbbf24">%50</b>
+    </div>
+  </div>
+</div>
+
+<script>
+let rawAngle=0, rawSpeed=0, offset=0, activeMode='hubView';
+
+// --- WEBSOCKET BAĞLANTISI ---
+function connect(){
+  const host=location.hostname||'192.168.4.1';
+  const ws=new WebSocket(`ws://${host}:8080`);
+  ws.onopen=()=>{document.getElementById('dot').classList.add('on');document.getElementById('stTxt').innerText='DÜMEN BAĞLI'};
+  ws.onmessage=e=>{
+    try{
+      const d=JSON.parse(e.data);
+      rawAngle=d.angle||0;
+      rawSpeed=d.speed||0;
+    }catch(_){}
+  };
+  ws.onclose=()=>{document.getElementById('dot').classList.remove('on');document.getElementById('stTxt').innerText='Yeniden bağlanıyor...';setTimeout(connect,1500)};
+}
+connect();
+function zero(){offset=rawAngle}
+
+function openView(id){
+  activeMode=id;
+  document.getElementById('hubView').style.display=(id==='hubView')?'flex':'none';
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  if(id!=='hubView') document.getElementById(id).classList.add('active');
+  document.getElementById('homeBtn').style.display=(id==='hubView')?'none':'inline-block';
+}
+
+// --- MOD 1: ZAR / ÇARKIFELEK ÇİZİMİ VE MANTIĞI ---
+const dCanvas=document.getElementById('diceCanvas'), dCtx=dCanvas.getContext('2d');
+const items=['1 ⚀','2 ⚁','3 ⚂','4 ⚃','5 ⚄','6 ⚅'];
+const colors=['#0f766e','#b45309','#1e3a8a','#065f46','#7c2d12','#312e81'];
+let wasSpinning=false;
+
+function drawWheel(deg){
+  const cx=145, cy=145, r=140, arc=(Math.PI*2)/items.length;
+  dCtx.clearRect(0,0,290,290);
+  dCtx.save();
+  dCtx.translate(cx,cy);
+  dCtx.rotate((deg*Math.PI)/180);
+  for(let i=0;i<items.length;i++){
+    dCtx.beginPath();
+    dCtx.moveTo(0,0);
+    dCtx.arc(0,0,r,i*arc,(i+1)*arc);
+    dCtx.fillStyle=colors[i];
+    dCtx.fill();
+    dCtx.strokeStyle='#fbbf24';
+    dCtx.lineWidth=2;
+    dCtx.stroke();
+    dCtx.save();
+    dCtx.rotate(i*arc+arc/2);
+    dCtx.fillStyle='#fff';
+    dCtx.font='bold 22px sans-serif';
+    dCtx.fillText(items[i], r*0.52, 8);
+    dCtx.restore();
+  }
+  dCtx.restore();
+}
+
+// --- MOD 2: SİMÜLATÖR ---
+const sCanvas=document.getElementById('simCanvas'), sCtx=sCanvas.getContext('2d');
+function rsz(){sCanvas.width=innerWidth;sCanvas.height=innerHeight}addEventListener('resize',rsz);rsz();
+const ship={x:0,y:0,h:-Math.PI/2,spd:3.2}, wakes=[], buoys=[]; let score=0, rud=0;
+function addBuoy(){const d=300+Math.random()*420,a=ship.h+(Math.random()-.5)*1.6;buoys.push({x:ship.x+Math.cos(a)*d,y:ship.y+Math.sin(a)*d,r:24,p:0})}
+for(let i=0;i<4;i++)addBuoy();
+
+// --- MOD 3: LAMBA KONTROL ---
+let lampOn=false, lastSentDim=-1, lastFetchTime=0;
+function toggleLamp(){
+  lampOn=!lampOn;
+  sendLampCmd(lampOn ? 100 : 0);
+}
+function sendLampCmd(level){
+  const bulb=document.getElementById('bulbVis');
+  bulb.style.background=level>0?`rgba(251,191,36,${0.2+level/125})`:'#1e293b';
+  bulb.style.boxShadow=level>0?`0 0 ${level/2}px #fbbf24`:'none';
+  const ip=document.getElementById('lampIp').value.trim();
+  if(!ip) return;
+  // ESP/Tasmota/WLED uyumlu HTTP isteği (arka planda sessiz gönderim)
+  fetch(`http://${ip}/cm?cmnd=Dimmer%20${level}`,{mode:'no-cors'}).catch(()=>{});
+}
+
+// --- ANA DÖNGÜ ---
+function mainLoop(){
+  const ang = rawAngle - offset;
+
+  if(activeMode==='diceView'){
+    drawWheel(ang);
+    if(Math.abs(rawSpeed) > 35){
+      wasSpinning=true;
+      document.getElementById('diceState').innerText='Dönüyor... Yavaşlaması bekleniyor';
+      document.getElementById('diceVal').innerText='...';
+    } else if(wasSpinning && Math.abs(rawSpeed) < 2){
+      wasSpinning=false;
+      const norm=(((-ang - 90) % 360) + 360) % 360;
+      const idx=Math.floor(norm / (360 / items.length));
+      document.getElementById('diceState').innerText='DURDU! Gelen Sonuç:';
+      document.getElementById('diceVal').innerText=items[idx];
+    }
+  }
+  else if(activeMode==='simView'){
+    let d=ang; if(document.getElementById('inv').checked)d=-d;
+    rud+=(d-rud)*0.25;
+    const cl=Math.max(-180,Math.min(180,rud));
+    ship.h+=(cl/180)*0.038;
+    ship.x+=Math.cos(ship.h)*ship.spd; ship.y+=Math.sin(ship.h)*ship.spd;
+
+    document.getElementById('angTxt').innerText=cl.toFixed(1)+'°';
+    document.getElementById('hd').innerText=String(Math.round(((ship.h*180/Math.PI)+450)%360)).padStart(3,'0')+'°';
+
+    if(Math.random()<.6)wakes.push({x:ship.x-Math.cos(ship.h)*24,y:ship.y-Math.sin(ship.h)*24,s:5,a:.4});
+    for(let i=wakes.length-1;i>=0;i--){wakes[i].s+=.35;wakes[i].a-=.008;if(wakes[i].a<=0)wakes.splice(i,1)}
+    for(let i=buoys.length-1;i>=0;i--){
+      const b=buoys[i];b.p+=.08;
+      if(Math.hypot(ship.x-b.x,ship.y-b.y)<b.r+22){score+=100;document.getElementById('sc').innerText=score;buoys.splice(i,1);addBuoy()}
+    }
+
+    sCtx.fillStyle='#071e34';sCtx.fillRect(0,0,sCanvas.width,sCanvas.height);
+    sCtx.save();sCtx.translate(sCanvas.width/2-ship.x,sCanvas.height/2-ship.y);
+    for(const w of wakes){sCtx.beginPath();sCtx.arc(w.x,w.y,w.s,0,6.28);sCtx.fillStyle=`rgba(186,230,253,${w.a})`;sCtx.fill()}
+    for(const b of buoys){sCtx.beginPath();sCtx.arc(b.x,b.y,b.r+Math.sin(b.p)*5,0,6.28);sCtx.strokeStyle='#facc15';sCtx.lineWidth=3;sCtx.stroke()}
+    sCtx.save();sCtx.translate(ship.x,ship.y);sCtx.rotate(ship.h);
+    sCtx.beginPath();sCtx.moveTo(30,0);sCtx.quadraticCurveTo(10,-14,-24,-10);sCtx.lineTo(-28,0);sCtx.lineTo(-24,10);sCtx.quadraticCurveTo(10,14,30,0);sCtx.fillStyle='#f8fafc';sCtx.fill();
+    sCtx.restore();sCtx.restore();
+  }
+  else if(activeMode==='lampView'){
+    // Dümeni -90° ile +90° arası çevirdikçe %0 ile %100 arası parlaklık hesapla
+    const pct=Math.max(0,Math.min(100,Math.round(((ang+90)/180)*100)));
+    document.getElementById('dimTxt').innerText='%'+pct;
+    const now=Date.now();
+    if(Math.abs(pct-lastSentDim)>=4 && now-lastFetchTime>180){
+      lastSentDim=pct;
+      lastFetchTime=now;
+      sendLampCmd(pct);
+    }
+  }
+  requestAnimationFrame(mainLoop);
+}
+mainLoop();
+</script>
+</body>
+</html>

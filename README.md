@@ -196,6 +196,18 @@ Every hyperparameter of `pCwOrM/werr` (`v0.5.1`) has been audited and configured
 | **Acoustic Clap Sensitivity** | Fixed raw analog threshold (`855 +/- 70`); drifts with ambient room noise | Homeostatic EMA background noise floor tracking + `WERR_SEED_UNIVERSAL_CUSP` rhythmic resonance |
 | **Autonomous Evasion Reflex** | Blind reverse + right turn with blocking delays | Non-blocking `WERR_SEED_IOT_SAFETY` proximity triage with smooth step-away gait |
 
+### 5. Wireless Maritime Helm & Paper 16 Cybernetics Hub (`PrensesMTN/pico-dumen-hub` $\to$ `firmware/werr_pico_dumen_hub/`) (Co-Developed with Prenses Metin)
+
+| Feature | Baseline v1.0 (`raw/pico_dumen_hub/`) | WERR Maritime Hub v2.0 (`firmware/werr_pico_dumen_hub/`) |
+| :--- | :--- | :--- |
+| **Captive Portal DNS** | Trailing slice `query[-4:-2]`; breaks on EDNS0 OPT packets from modern iOS/Android | Full QNAME-walking **EDNS0-safe DNS parser** (`build_dns_response`); reliable across iOS 18+, Android 14+, Windows 11 |
+| **Gyro Dynamic Range & Bus** | Default `±250 °/s` (clips on fast spins) + bit-banged `SoftI2C @ 100 kHz` | **`±1000 °/s` (`0x1B=0x10`) + 44 Hz DLPF (`0x1A=0x03`) + Hardware `I2C(0) @ 400 kHz`**; zero clipping & vibration rejection |
+| **Calibration & Drift Gate** | Blocking 700 ms `time.sleep_ms` loop + instant EMA eroding spin-down tails | **Non-blocking async calibration** + **500 ms stillness-gated offset adaptation** (`HelmKinematicsFilter`) |
+| **WebSocket Concurrency** | Unbounded per-client push loop (LWIP socket exhaustion risk) | **Single 30 Hz broadcaster**, `MAX_WS_CLIENTS=4`, Ping/Close handling, `gc.collect()` & `/api/status` health API |
+| **Autopilot & Spoofing Shield** | Manual steering only; no islands, no keyboard fallback | **WERR Cadence Autopilot** (reef/island deadlock breaking) + **Paper 16 GPS/AIS Spoofing Filter (`TR 2026/020266`)** + keyboard fallback |
+| **Wireless Throttle & 3D Bridge** | Single-node cruise only; Mode 3 lamp toggle conflict | **`throttle_node.py` (`UDP:9000`)** 2nd-node wireless throttle + Tasmota/WLED lamp lock + **`teknosanat_helm_bridge.ts`** (`PrensesMTN/teknosanat-ship` 3D bridge) |
+| **Formal Verification** | Unverified scripts | **`lean/WerrMaritimeHelmProof.lean` (Lean 4.21.0 · 12 Theorems · `0 sorry` · `0` custom axioms)** + 6/6 automated unit tests (`sim/test_pico_dumen_werr.py`) |
+
 ---
 
 ## ⚡ Microcontroller Memory & Latency Benchmarks
@@ -246,21 +258,31 @@ WERRobotics/
 │   ├── alisveris_roboti/alisveris_roboti.ino # 3-sensor + 16x2 LCD autonomous shopping robot baseline
 │   ├── teknobot/TeknoBotv4_ino.ino           # 6-servo bipedal humanoid with LSM303, HC-SR04, sound & LDR (Burak Salar)
 │   ├── distance_counting/distance_counting.ino # NewPing + I2C LCD ultrasonic distance meter
-│   └── robot_el_backend/main.py              # ESP32-CAM + MediaPipe WebSocket robotic hand backend
+│   ├── robot_el_backend/main.py              # ESP32-CAM + MediaPipe WebSocket robotic hand backend
+│   └── pico_dumen_hub/                       # Raspberry Pi Pico WH + MPU6050 wireless helm baseline (@PrensesMTN v1.0)
 ├── src/
 │   └── WerrCoreEdge/
 │       └── WerrCoreEdge.h                    # [PHASE 1] WERR v0.5.1 C/C++11 Constant-Storage Edge AI Kernel
-├── firmware/                                 # [PHASE 2] WERR-Seed-Integrated Edge AI Arduino Firmware
+├── firmware/                                 # [PHASE 2] WERR-Seed-Integrated Edge AI Firmware
 │   ├── werr_engelden_kacan/
 │   │   └── werr_engelden_kacan.ino           # iot_safety + game_combat + 4-Tier Gaussian & Cadence Robot
 │   ├── werr_kelebek_biyonik/
 │   │   └── werr_kelebek_biyonik.ino          # universal_cusp + smart_router + 4-Quadrant Bionic Butterfly
 │   ├── werr_alisveris_robotu/
 │   │   └── werr_alisveris_robotu.ino         # smart_router + LCD Telemetry Autonomous Market Robot
-│   └── werr_teknobot/
-│       └── werr_teknobot.ino                 # 6-servo bipedal humanoid with 4 WERR seeds & anti-brownout
-├── sim/                                      # [PHASE 3] Hardware-in-the-Loop (HIL) Parity & Trajectory Suite
+│   ├── werr_teknobot/
+│   │   └── werr_teknobot.ino                 # 6-servo bipedal humanoid with 4 WERR seeds & anti-brownout
+│   └── werr_pico_dumen_hub/                  # Pico WH Wireless Maritime Helm v2.0 (WERR + Paper 16 + UDP Throttle + 3D Bridge)
+│       ├── main.py                           # Hardware I2C(0), ±1000 dps DLPF, EDNS0 DNS, 30 Hz WS Hub, UDP:9000
+│       ├── werr_maritime_reflex.py           # Constant-Storage (O(1) / 24-Byte) polynomial escape & Paper 16 filter
+│       ├── throttle_node.py                  # Companion 2nd Pico WH wireless throttle transmitter
+│       ├── index.html                        # Offline 3-mode SPA (WERR Autopilot, Spoof Demo, Tasmota/WLED, Keyboard)
+│       └── bridges/teknosanat_helm_bridge.ts # Three.js bridge for PrensesMTN/teknosanat-ship
+├── lean/
+│   └── WerrMaritimeHelmProof.lean            # Lean 4.21.0 machine-checked maritime helm safety proofs (12 thms, 0 sorry)
+├── sim/                                      # [PHASE 3] Hardware-in-the-Loop (HIL) Parity & Verification Suite
 │   ├── verify_edge_parity.py                 # Python <-> C++ kernel parity & closed-loop simulator
+│   ├── test_pico_dumen_werr.py               # Automated test suite for Pico WH Maritime Helm v2.0 (6/6 PASS)
 │   └── hil_verification_report.json          # Sealed simulation & GAP-0331 verification output
 └── docs/                                     # [PHASE 4] Bilingual Technical & Hardware Documentation
     ├── WERR_EDGE_ARCHITECTURE.md             # 🇬🇧 Mathematical Model, Parameter Audit & Architecture Guide

@@ -702,6 +702,14 @@
           <li><strong>Gündüz/Gece Biyolojik Ritmi (Sirkadiyen):</strong> Işık sensörü (LDR) ortam karardığında robotu otomatik olarak uyku moduna alır; enerjisini korur.</li>
         </ul>
 
+        <h3>⛵ Kablosuz Gemi Dümeni &amp; Deniz Sibernetiği Merkezinde Ne Değişti? (Prenses Metin — <code>pico-dumen-hub</code> v2.0)</h3>
+        <ul>
+          <li><strong>Yüksek Hız &amp; Donanımsal I2C:</strong> MPU6050 jiroskopu <code>±1000 °/s</code> aralığına ve <code>44 Hz DLPF</code> filtresine alındı; bit-bang <code>SoftI2C</code> yerine RP2040 donanımsal <code>I2C(0) @ 400 kHz</code> kullanıldı ve bloklayıcı kalibrasyon asenkron hale getirildi.</li>
+          <li><strong>Modern Telefon Uyumlu Captive Portal &amp; Soket Güvenliği:</strong> EDNS0 OPT paketlerini doğru ayrıştıran DNS sunucusu, tek 30 Hz WebSocket yayıncısı (<code>MAX_WS_CLIENTS=4</code>) ve periyodik <code>gc.collect()</code> ile sergi ortamında RP2040 kilitlenmesi ortadan kaldırıldı.</li>
+          <li><strong>WERR Cadence Otopilot &amp; Paper 16 GPS/AIS Spoofing Kalkanı:</strong> Simülatöre adalar, WERR simetrik engel kırıcı otopilotu, Paper 16 (<code>TR 2026/020266</code>) canlı GPS spoofing izolasyon testi, 2. Pico WH kablosuz gaz kolu (<code>UDP:9000</code>) ve <code>teknosanat-ship</code> 3D köprüsü eklendi.</li>
+          <li><strong>Lean 4.21.0 Makine Onaylı Güvenlik:</strong> <code>lean/WerrMaritimeHelmProof.lean</code> ile 12 çekirdek güvenlik teoremi (<code>0 sorry</code>, 0 özel aksiyom) ispatlandı.</li>
+        </ul>
+
         <h3>💰 Bu Teknoloji Neden Devrimsel?</h3>
         <p>
           Bu yapay zekâ motoru; <strong>milyonlarca liralık pahalı sunuculara veya büyük yapay zekâ çiplerine ihtiyaç duymaz</strong>. Okullarda, üniversitelerde ve TEKNOFEST projelerinde öğrencilerin 100-200 TL'ye temin ettiği en temel <strong>Arduino Uno (ATmega328P)</strong> kartında dahi sabit-depolamalı tüketimi (0 Byte Heap) ile çalışır.
@@ -769,6 +777,12 @@
                 <td>6 servo aynı anda çekince Arduino anında resetlenir</td>
                 <td><strong>Kademeli Mikro-Ofset Sürüşü</strong> (&Delta;t=4ms, ani akım &lt;-%40)</td>
                 <td><span class="badge" style="background:#06b6d4; color:#000; font-weight:700;">Sıfır Donanım Reseti</span></td>
+              </tr>
+              <tr>
+                <td><strong>Kablosuz Deniz Dümeni (Pico WH)</strong></td>
+                <td>±250 °/s kırpılma, EDNS0 DNS hatası, soket sızıntısı</td>
+                <td><strong>WERR Otopilot + Paper 16 Spoof Kalkanı + Lean 4 (12 Teorem)</strong></td>
+                <td><span class="badge" style="background:#38bdf8; color:#000; font-weight:700;">Saha &amp; Sergi Hazır</span></td>
               </tr>
             </tbody>
           </table>
