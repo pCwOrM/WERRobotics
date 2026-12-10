@@ -196,7 +196,7 @@ Every hyperparameter of `pCwOrM/werr` (`v0.5.1`) has been audited and configured
 | **Acoustic Clap Sensitivity** | Fixed raw analog threshold (`855 +/- 70`); drifts with ambient room noise | Homeostatic EMA background noise floor tracking + `WERR_SEED_UNIVERSAL_CUSP` rhythmic resonance |
 | **Autonomous Evasion Reflex** | Blind reverse + right turn with blocking delays | Non-blocking `WERR_SEED_IOT_SAFETY` proximity triage with smooth step-away gait |
 
-### 5. Wireless Maritime Helm & Paper 16 Cybernetics Hub (`PrensesMTN/pico-dumen-hub` $\to$ `firmware/werr_pico_dumen_hub/`) (Co-Developed with Prenses Metin)
+### 5. Wireless Maritime Helm & Paper 16 Cybernetics Hub ([`PrensesMTN/pico-dumen-hub#1`](https://github.com/PrensesMTN/pico-dumen-hub/pull/1) Merged `cc0cb60` $\to$ `firmware/werr_pico_dumen_hub/`) (Co-Developed with Prenses Metin)
 
 | Feature | Baseline v1.0 (`raw/pico_dumen_hub/`) | WERR Maritime Hub v2.0 (`firmware/werr_pico_dumen_hub/`) |
 | :--- | :--- | :--- |
@@ -206,7 +206,7 @@ Every hyperparameter of `pCwOrM/werr` (`v0.5.1`) has been audited and configured
 | **WebSocket Concurrency** | Unbounded per-client push loop (LWIP socket exhaustion risk) | **Single 30 Hz broadcaster**, `MAX_WS_CLIENTS=4`, Ping/Close handling, `gc.collect()` & `/api/status` health API |
 | **Autopilot & Spoofing Shield** | Manual steering only; no islands, no keyboard fallback | **WERR Cadence Autopilot** (reef/island deadlock breaking) + **Paper 16 GPS/AIS Spoofing Filter (`TR 2026/020266`)** + keyboard fallback |
 | **Wireless Throttle & 3D Bridge** | Single-node cruise only; Mode 3 lamp toggle conflict | **`throttle_node.py` (`UDP:9000`)** 2nd-node wireless throttle + Tasmota/WLED lamp lock + **`teknosanat_helm_bridge.ts`** (`PrensesMTN/teknosanat-ship` 3D bridge) |
-| **Formal Verification** | Unverified scripts | **`lean/WerrMaritimeHelmProof.lean` (Lean 4.21.0 · 12 Theorems · `0 sorry` · `0` custom axioms)** + 6/6 automated unit tests (`sim/test_pico_dumen_werr.py`) |
+| **Formal Verification** | Unverified scripts | **`lean/WerrMaritimeHelmProof.lean` (Lean 4.21.0 · 13 Theorems · `0 sorry` · `0` custom axioms)** + 6/6 automated unit tests (`sim/test_pico_dumen_werr.py`) |
 
 ---
 
@@ -279,7 +279,7 @@ WERRobotics/
 │       ├── index.html                        # Offline 3-mode SPA (WERR Autopilot, Spoof Demo, Tasmota/WLED, Keyboard)
 │       └── bridges/teknosanat_helm_bridge.ts # Three.js bridge for PrensesMTN/teknosanat-ship
 ├── lean/
-│   └── WerrMaritimeHelmProof.lean            # Lean 4.21.0 machine-checked maritime helm safety proofs (12 thms, 0 sorry)
+│   └── WerrMaritimeHelmProof.lean            # Lean 4.21.0 machine-checked maritime helm safety proofs (13 thms, 0 sorry)
 ├── sim/                                      # [PHASE 3] Hardware-in-the-Loop (HIL) Parity & Verification Suite
 │   ├── verify_edge_parity.py                 # Python <-> C++ kernel parity & closed-loop simulator
 │   ├── test_pico_dumen_werr.py               # Automated test suite for Pico WH Maritime Helm v2.0 (6/6 PASS)
@@ -342,7 +342,7 @@ All monographs, formal Lean 4 specifications, and empirical datasets across the 
 | **15** | **Paper 15: Empirical OEV** | Empirical OEV & Liquidation Dynamics: Chainlink SVR on Base & Ethereum L1 (v2) | [**`10.5281/zenodo.23623588`**](https://doi.org/10.5281/zenodo.23623588) | [`10.5281/zenodo.23642090`](https://doi.org/10.5281/zenodo.23642090) | [🤗 HF Dataset (`1.16k+ views, 126 likes`)](https://huggingface.co/datasets/pCwOrM/werracle-oev-liquidation-dataset-2026) • 94.4% Aggregate / 98.3% Median SVR Recapture | [`pCwOrM/werracle`](https://github.com/pCwOrM/werracle) • [`pCwOrM/werrealm`](https://github.com/pCwOrM/werrealm) |
 | **16** | **Paper 16: Holomorphic Collatz** | Spectral Stability, Fatou Basin Contraction & Multipliers in Holomorphic Collatz Dynamics (v1) | [**`10.5281/zenodo.24060393`**](https://doi.org/10.5281/zenodo.24060393) | [`10.5281/zenodo.24060394`](https://doi.org/10.5281/zenodo.24060394) | [`arXiv:2611.11641`](https://arxiv.org/abs/2611.11641) • **Lean 4 (`20 Theorems, 0 sorry`, `CollatzAttractor.lean`)** • `μ_f({1,2}) = 3/4 < 1` | [`pCwOrM/general-divisor-theorem`](https://github.com/pCwOrM/general-divisor-theorem) • [`pCwOrM/fractal-neural-synthesis`](https://github.com/pCwOrM/fractal-neural-synthesis) |
 | **17** | **Paper 17: GAP-Lean4 Phase 3** | Permutation Group Orders (`GAP-0190`) & Orbit-Stabilizer BFS (`GAP-0247`) in Lean 4 (v0.3.0) | [**`10.5281/zenodo.24448458`**](https://doi.org/10.5281/zenodo.24448458) | [`10.5281/zenodo.24448459`](https://doi.org/10.5281/zenodo.24448459) | **Lean 4 (`30 Audited, 0 sorry`, Rung 3)** • **Rung 4a (`100/100` GAP `4.12.1` Witnesses)** | [`Lexovian/gap-lean4-port`](https://github.com/Lexovian/gap-lean4-port) |
-| **HW** | **Edge Robotics Core** | Constant-Storage Embedded C/C++11 System-1 Reflex Kernel (`WerrCoreEdge.h` v0.5.1) | [**`10.5281/zenodo.22867425`**](https://doi.org/10.5281/zenodo.22867425) | [`10.5281/zenodo.22939253`](https://doi.org/10.5281/zenodo.22939253) | ATmega328P / ESP32 / STM32 (`0 Bytes Heap`, `<128B Stack`, `TR 2026/016633`) | [`pCwOrM/WERRobotics`](https://github.com/pCwOrM/WERRobotics) |
+| **HW** | **Edge Robotics Core** | Constant-Storage Embedded C/C++11 System-1 Reflex Kernel (`WerrCoreEdge.h` v0.5.1) | [**`10.5281/zenodo.22867425`**](https://doi.org/10.5281/zenodo.22867425) | [`10.5281/zenodo.22939253`](https://doi.org/10.5281/zenodo.22939253) | ATmega328P / ESP32 / RP2040 (`0 Bytes Heap`, `<128B Stack`, `TR 2026/016633`, `pico-dumen-hub#1` Merged · **Lean 4 `13 thms, 0 sorry`**) | [`pCwOrM/WERRobotics`](https://github.com/pCwOrM/WERRobotics) |
 
 
 ---
@@ -352,7 +352,7 @@ All monographs, formal Lean 4 specifications, and empirical datasets across the 
 ### 1. Certified Mathematical Records & Formal Verification (`0 sorry`)
 * **🥇 NSF ICARM Elliptic Curve Rank Leaderboard ([`elliptic-rank.icarm.cloud/user/114`](https://elliptic-rank.icarm.cloud/user/114)):** **230 certified high-rank elliptic curves** (`#4308–#4537`) over $\mathbb{Q}$ with **100% complete prime conductor factorization ($\log N$)** up to Rank $\ge 19$ (`#4323`), achieving **30 First-Place (#1 Gold) Records**, **80 Podium (Top-3)**, and **418 Top-10** placements across 43 categories (building upon the foundational fibration families of Elkies, Dujella, Rubinstein, and Klagsbrun; supported under NSF Grant `DMS-2425401`).
 * **🥇 Schönhage Trilinear Multiplication Tensor Bound ([`arXiv:2610.14263`](https://arxiv.org/abs/2610.14263) • [`CrocSwap/integer-mult-bounds#226`](https://github.com/CrocSwap/integer-mult-bounds/pull/226)):** Constructive 15-round bipartite carrier matching at dimensions $h=23, 25$ eliminating 185 carrier roles and **377,890 physical wires** ($W = 177,284,805 \to 176,906,915$), certifying $\kappa = 826,215,307 / 20,000,000,000,000 \approx 4.131076535 \times 10^{-5}$ ($1.377\times$ net gain over PR #49), formally incorporated into `CrocSwap/integer-mult-bounds` (`commit 50d76881`) and verified in Lean 4 (`0 sorry`).
-* **📐 935 Machine-Checked Theorems/Lemmas in Lean 4 (`12 Suites · 66 Files · 0 sorry`, plus `1,578` Curated External Axiom-Free Reference Theorems = `2,513` Searchable):**
+* **📐 935 Machine-Checked Theorems/Lemmas in Lean 4 (`13 Suites · 67 Files · 0 sorry`, plus `1,578` Curated External Axiom-Free Reference Theorems = `2,526` Searchable):**
   * **Schönhage Trilinear Tensor Compression (`integer-mult-bounds`):** 397 theorems/lemmas (`0 sorry`, [`arXiv:2610.14263`](https://arxiv.org/abs/2610.14263) · [`10.5281/zenodo.23232541`](https://doi.org/10.5281/zenodo.23232541)).
   * **Computational Group Theory (`gap-lean4-port` Phases 1–3):** 100 theorems/lemmas in Phase 1–2 (`pCwOrM/gap-lean4-port`, `v2.0.1`, [`arXiv:2609.38492`](https://arxiv.org/abs/2609.38492) · [`10.5281/zenodo.25019442`](https://doi.org/10.5281/zenodo.25019442)) + 162 theorems/lemmas in Phase 3 (`Lexovian/gap-lean4-port`, `arXiv:submit/8416655 [cs.LO]`, [`10.5281/zenodo.24448459`](https://doi.org/10.5281/zenodo.24448459)).
   * **General Divisor Theorem (`GDT v3.1.0`):** 82 theorems/lemmas (`0 sorry`, [`10.5281/zenodo.24663045`](https://doi.org/10.5281/zenodo.24663045)) · **Erdős Problem #30 Sidon Renewal & Cyclic Anti-Hyperuniformity (`Paper 23`):** 70 theorems/lemmas (`0 sorry`, `3,312` lines, [`10.5281/zenodo.25064340`](https://doi.org/10.5281/zenodo.25064340) · `arXiv:submit/8510442 [cs.LO]`).

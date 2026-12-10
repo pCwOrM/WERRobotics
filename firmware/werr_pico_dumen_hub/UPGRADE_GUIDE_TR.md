@@ -66,5 +66,5 @@ Bu köprü ile sergi ziyaretçileri fiziksel ahşap/metal gemi dümenini çevire
 ## 6. Lean 4 Formel Doğrulama ve Otomatik Testler
 
 Projede tüm kritik güvenlik sınırları makine onaylıdır:
-* `lean/WerrMaritimeHelmProof.lean`: Lean 4.21.0 üzerinde **12 teorem, `0 sorry`, 0 özel aksiyom** (`Z/9Z` ideal kapanışı, Q16.16 taşmasızlık, dümen/gaz sınır koruması, Paper 16 spoofing izolasyon sağlamlığı, Cadence simetri kırılımı, hareketsizlik kapısı ve DNS QTYPE ayrıklığı).
+* `lean/WerrMaritimeHelmProof.lean`: Lean 4.21.0 üzerinde **13 teorem, `0 sorry`, 0 özel aksiyom** (`Z/9Z` ideal kapanışı, Q16.16 taşmasızlık, dümen/gaz sınır koruması, Paper 16 spoofing izolasyon sağlamlığı, Cadence simetri kırılımı, hareketsizlik kapısı ve DNS QTYPE ayrıklığı).
 * `tests/test_pico_dumen_v2.py`: 6/6 birim testi geçer.

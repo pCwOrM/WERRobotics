@@ -3,7 +3,7 @@
 **Raspberry Pi Pico WH** ve **MPU6050** sensörü kullanarak harici modeme veya internete ihtiyaç duymadan çalışan, kendi kapalı Wi-Fi ağını (`Access Point`) yayınlayan, **WERR Sabit-Depolamalı ($O(1)$ / 24-Bayt) Prosedürel Sınır Refleksi** ve **Paper 16 Deniz Sibernetiği GPS/AIS Spoofing İzolasyon Filtresi** (`TR 2026/020266`) ile güçlendirilmiş kablosuz gemi dümeni kontrol merkezi.
 
 > **Ortak Geliştirme:** [Prenses Metin (`@PrensesMTN`)](https://github.com/PrensesMTN) (Gifted Coder Teknoloji) & [Volkan Dagli (`@pCwOrM`)](https://github.com/pCwOrM) (ITouch Systems, Cukurova University Technopark)  
-> **Formel Doğrulama:** `lean/WerrMaritimeHelmProof.lean` (Lean 4.21.0 · **12 Teorem · 0 `sorry` · 0 özel aksiyom**)
+> **Formel Doğrulama:** `lean/WerrMaritimeHelmProof.lean` (Lean 4.21.0 · **13 Teorem · 0 `sorry` · 0 özel aksiyom**)
 
 ---
 
@@ -63,6 +63,6 @@ Ayrıntılı adım adım uygulama, 2. kart gaz kolu kurulumu, `teknosanat-ship` 
 # 1. Python birim testleri (EDNS0 DNS, RFC-6455 WS, WERR Cadence, Paper 16 Spoofing, Kinematics)
 python tests/test_pico_dumen_v2.py
 
-# 2. Lean 4.21.0 formel ispat doğrulaması (12 Teorem, 0 sorry, 0 özel aksiyom)
+# 2. Lean 4.21.0 formel ispat doğrulaması (13 Teorem, 0 sorry, 0 özel aksiyom)
 lean lean/WerrMaritimeHelmProof.lean
 ```
