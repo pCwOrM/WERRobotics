@@ -6,7 +6,7 @@
   <img src="assets/werr_logo_core_fav_trans.svg" alt="werr Core 3D Crystal Logo" width="150" height="150" />
 </p>
 
-# 🤖 WERRobotics: WERR v0.5.1 Sıfır-Bellek (Constant-Storage) Sistem-1 Edge AI & Arduino Robotik Çekirdeği
+# 🤖 WERRobotics: WERR v0.5.1 Sabit-Depolamalı (Constant-Storage / O(1)) Sistem-1 Edge AI & Arduino Robotik Çekirdeği
 
 [![Lisans: BSL 1.1 (ITouch Systems)](https://img.shields.io/badge/Lisans-BSL%201.1%20(ITouch%20Systems)-blue.svg)](./LICENSE)
 [![Patent Başvurusu: TR 2026/016285 | 016633](https://img.shields.io/badge/Patent%20Korumas%C4%B1-TR%202026%2F016285%20%7C%20016633-9333ea.svg)](./LICENSE)
@@ -40,7 +40,7 @@
 
 ## 🌟 Proje Vizyonu ve Özeti
 
-**`WERRobotics`**, **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** sıfır-bellek (*Constant-Storage*) Sistem-1 fraktal karar motorunun ve kanonik Mandelbrot sınır tohumlarının (*Canonical Boundary Seeds*) **[Prenses Metin (`@PrensesMTN`)](https://github.com/PrensesMTN)** ve **Burak Salar** işbirliğiyle doğrudan **8-bit AVR (Arduino Uno / Nano / Mega 2560)** ve **32-bit (ESP32 / STM32)** mikrodenetleyiciler üzerindeki robotik donanımlara (Tekerlekli Araçlar, Biyonik Kelebekler, Çizgi/Market Robotları ve 6-Servolu İki Ayaklı İnsansı Teknobot) entegre edildiği resmi **Edge AI Robotik** deposudur.
+**`WERRobotics`**, **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** sabit-depolamalı (*Constant-Storage* / $O(1)$) Sistem-1 fraktal karar motorunun ve kanonik Mandelbrot sınır tohumlarının (*Canonical Boundary Seeds*) **[Prenses Metin (`@PrensesMTN`)](https://github.com/PrensesMTN)** ve **Burak Salar** işbirliğiyle doğrudan **8-bit AVR (Arduino Uno / Nano / Mega 2560)** ve **32-bit (ESP32 / STM32)** mikrodenetleyiciler üzerindeki robotik donanımlara (Tekerlekli Araçlar, Biyonik Kelebekler, Çizgi/Market Robotları ve 6-Servolu İki Ayaklı İnsansı Teknobot) entegre edildiği resmi **Edge AI Robotik** deposudur.
 
 Geleneksel gömülü robotik kodları (`if (mesafe > 15)` gibi sert eşikler ve `delay(400)` gibi kör beklemeler), sensör gürültüsü, simetrik köşe tuzakları ve değişen ortam koşulları karşısında kilitlenmeye (*nodal deadlock*) uğrar. Öte yandan, klasik yapay sinir ağları (TinyML ağırlık matrisleri) 2 KB SRAM'e sahip bir Arduino Uno (`ATmega328P`) üzerinde bellek darboğazına takılır.
 
@@ -59,7 +59,7 @@ flowchart LR
         S4["LSM303 3-Eksen İvmeölçer<br/>(I2C SDA=A4, SCL=A5)<br/>Postür ve Devrilme Triyajı"]
     end
 
-    subgraph KERNEL ["2. WerrCoreEdge.h (Sıfır-Bellek Sistem-1 Çekirdeği)"]
+    subgraph KERNEL ["2. WerrCoreEdge.h (Sabit-Depolamalı Sistem-1 Çekirdeği)"]
         P["Tanjant Düzlemi Projeksiyonu<br/>DomainGate (0.45/zoom)<br/>c_eff = (cx + dx) + i(cy + dy)"]
         T["3-Noktalı Tripod Örnekleme<br/>(0.60x, 1.00x, 1.60x)<br/>+ Gaussian CDF Sınır Düzeltmesi"]
         Q["4-Kadran Ağırlıkları (Q1..Q4)<br/>+ 4-Tier Gaussian Risk Çekirdeği<br/>(-0.85, +0.25, +1.15, +2.80)"]
@@ -125,7 +125,7 @@ flowchart LR
 
 ## 📊 ÖNCESİ (Ham Kodlar) vs. SONRASI (WERR Edge AI) Gerçekçi Üretim Karşılaştırma Matrisi
 
-WERRobotics ekosisteminde, Prenses Metin (`@PrensesMTN`) ve Burak Salar tarafından geliştirilen başlangıç robotik kodları (`raw/`), `pCwOrM/werr` v0.5.1 Sıfır-Bellek Sistem-1 motoru ile güçlendirilerek donanım seviyesinde üretime hazır (`firmware/`) hale getirilmiştir. 
+WERRobotics ekosisteminde, Prenses Metin (`@PrensesMTN`) ve Burak Salar tarafından geliştirilen başlangıç robotik kodları (`raw/`), `pCwOrM/werr` v0.5.1 Sabit-Depolamalı Sistem-1 motoru ile güçlendirilerek donanım seviyesinde üretime hazır (`firmware/`) hale getirilmiştir. 
 
 Aşağıdaki sonuçlar, **10.000 adımlık gerçekçi Monte Carlo robotik simülasyonu (`sim/bench_prod_realism.py`)** ve **Donanım-Döngüde (HIL) üretim testleri (`sim/verify_edge_parity.py`)** ile doğrulanmıştır:
 
