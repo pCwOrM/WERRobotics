@@ -438,7 +438,8 @@ static void onWebSocketEvent(WStype_t type, uint8_t* payload, size_t length) {
       lastSequence = 0;
       safeOpenApplied = false;
       resetFragmentBuffer();
-      Serial.printf("[WS] Baglandi: wss://%s:%u%s\n", WS_HOST, WS_PORT, WS_PATH);
+      Serial.printf("[WS] Baglandi: %s://%s:%u%s\n",
+                    WS_USE_TLS ? "wss" : "ws", WS_HOST, WS_PORT, WS_PATH);
       break;
 
     case WStype_TEXT:
@@ -498,15 +499,21 @@ static void pollNtpNonBlocking() {
 
 static void startWebSocketClient() {
   if (wsStarted) return;
-  if (!trustAnchors) {
-    trustAnchors = new BearSSL::X509List(ROOT_CA_CERTS);
+  if (WS_USE_TLS) {
+    if (!trustAnchors) {
+      trustAnchors = new BearSSL::X509List(ROOT_CA_CERTS);
+    }
+    webSocket.beginSslWithCA(WS_HOST, WS_PORT, WS_PATH, trustAnchors, "");
+  } else {
+    webSocket.begin(WS_HOST, WS_PORT, WS_PATH);
   }
-  webSocket.beginSslWithCA(WS_HOST, WS_PORT, WS_PATH, trustAnchors, "");
   webSocket.onEvent(onWebSocketEvent);
   webSocket.setReconnectInterval(WS_RECONNECT_MS);
   webSocket.enableHeartbeat(WS_PING_INTERVAL_MS, WS_PONG_TIMEOUT_MS, WS_DISCONNECT_MISSES);
   wsStarted = true;
-  Serial.printf("[WS] BearSSL WSS baslatildi | FreeHeap=%u B\n",
+  Serial.printf("[WS] %s istemcisi baslatildi (%s:%u%s) | FreeHeap=%u B\n",
+                WS_USE_TLS ? "BearSSL WSS" : "Yerel LAN WS",
+                WS_HOST, WS_PORT, WS_PATH,
                 static_cast<unsigned>(ESP.getFreeHeap()));
 }
 
@@ -556,9 +563,11 @@ void loop() {
                   WiFi.localIP().toString().c_str(), WiFi.RSSI());
   }
 
-  // 3) Bloklamayan NTP senkronizasyonu (BearSSL X509 tarih dogrulamasi)
-  pollNtpNonBlocking();
-  if (!timeSynced) return;
+  // 3) Bloklamayan NTP senkronizasyonu (yalniz BearSSL TLS modunda gereklidir)
+  if (WS_USE_TLS) {
+    pollNtpNonBlocking();
+    if (!timeSynced) return;
+  }
 
   // 4) WebSocket ag dongusu
   if (!wsStarted) startWebSocketClient();

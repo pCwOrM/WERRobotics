@@ -9,12 +9,15 @@ static const char* WIFI_SSID = "YOUR_WIFI_SSID";
 static const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
 
 // ============================================================================
-// WEBSOCKET SUNUCU AYARLARI (REKREATIF_HAND_V1 - BearSSL TLS Dogrulamali)
+// WEBSOCKET SUNUCU AYARLARI (REKREATIF_HAND_V1 - BearSSL TLS veya Yerel LAN)
 // ============================================================================
-static const char* WS_HOST   = "tcp.kodgelistirme.com";
-static const uint16_t WS_PORT = 443;
-static const char* WS_PATH   = "/ws/hand";
-static const char* WS_MARKER = "REKREATIF_HAND_V1";
+// Bulut (varsayilan): WS_USE_TLS = true,  WS_HOST = "tcp.kodgelistirme.com", WS_PORT = 443
+// Yerel LAN backend : WS_USE_TLS = false, WS_HOST = "192.168.1.50",          WS_PORT = 8000
+static constexpr bool WS_USE_TLS = true;
+static const char* WS_HOST       = "tcp.kodgelistirme.com";
+static const uint16_t WS_PORT    = 443;
+static const char* WS_PATH       = "/ws/hand";
+static const char* WS_MARKER     = "REKREATIF_HAND_V1";
 
 // ============================================================================
 // PROTOKOL VE BAGLANTI AYARLARI
