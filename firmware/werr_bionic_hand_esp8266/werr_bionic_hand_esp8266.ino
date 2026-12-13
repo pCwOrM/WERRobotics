@@ -220,7 +220,7 @@ static void updateServosWerrSoma() {
   } else {
     float newDir = (diff > 0.0f) ? 1.0f : -1.0f;
 
-    // WerrSoma 20 ms Refrakter Kapi: ani ters yon degisiminde mekanik soku durdur
+    // WerrSoma 40 ms Refrakter Kapi: ani ters yon degisiminde mekanik soku durdur
     if (st.lastDir != 0.0f && newDir != st.lastDir) {
       if (now - st.lastRevMs < WERRSOMA_REFRACT_MS) {
         return; // Refrakter pencere icinde ani ters torku engelle

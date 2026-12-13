@@ -20,7 +20,7 @@
   .btn-danger{background:#991b1b;border-color:#fca5a5}
 
   /* ANA MENÜ */
-  #hubView{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:70px 18px 20px;gap:18px;overflow-y:auto}
+  #hubView{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100vh;padding:74px 18px 28px;gap:18px;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .hub-title{text-align:center}
   .hub-title h1{font-size:1.45rem;color:#fbbf24;letter-spacing:.5px}
   .hub-title p{font-size:.85rem;color:#94a3b8;margin-top:4px}
@@ -128,6 +128,7 @@
       <span>SKOR: <b id="sc" style="color:#38bdf8">0</b></span>
       <span>ROTA: <b id="hd" style="color:#38bdf8">000°</b></span>
       <span>WERR: <b id="werrSt" style="color:#10b981">GÜVENLİ</b></span>
+      <span>ENERJİ: <b id="werrEn" style="color:#fbbf24">0.00</b></span>
     </div>
   </div>
   <div id="spoofBanner" class="spoof-banner"></div>
@@ -151,19 +152,28 @@
     <div style="text-align:center;font-family:monospace;font-size:.9rem">
       Dümen Dimmer Seviyesi: <b id="dimTxt" style="color:#fbbf24">%50</b>
     </div>
+    <div id="lampMsg" class="hint" style="text-align:center;min-height:1.2em"></div>
   </div>
 </div>
 
 <script>
 let rawAngle=0, rawSpeed=0, offset=0, activeMode='hubView';
 let sensorOk=false, wsConnected=false, throttlePct=50, throttleRev=false, throttleOk=false;
-let simSpinVel=0;
+let simSpinVel=0, werrEnergy=0, activeWs=null;
 
-// --- KLAVYE YEDEK KONTROLÜ (README ile %100 Uyumlu) ---
+// --- KLAVYE YEDEK KONTROLÜ (Input/Select yazımını engellemez) ---
 const keys={ArrowLeft:false,ArrowRight:false,ArrowUp:false,ArrowDown:false};
+function isTypingElement(el){
+  if(!el) return false;
+  const tag=el.tagName;
+  return tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';
+}
 addEventListener('keydown',e=>{
+  if(isTypingElement(document.activeElement)) return;
   if(e.code in keys){keys[e.code]=true;e.preventDefault();}
   if(e.code==='Space' && activeMode==='diceView'){e.preventDefault();virtualSpin();}
+  if(e.code==='KeyR'){zero();}
+  if(e.code==='Escape' && activeMode!=='hubView'){openView('hubView');}
 });
 addEventListener('keyup',e=>{if(e.code in keys)keys[e.code]=false;});
 
@@ -172,6 +182,7 @@ function connect(){
   const host=location.hostname||'192.168.4.1';
   let ws;
   try{ws=new WebSocket(`ws://${host}:8080`);}catch(_){return;}
+  activeWs=ws;
   ws.onopen=()=>{
     wsConnected=true;
     document.getElementById('dot').className='dot on';
@@ -182,6 +193,7 @@ function connect(){
       const d=JSON.parse(e.data);
       if(typeof d.angle==='number') rawAngle=d.angle;
       if(typeof d.speed==='number') rawSpeed=d.speed;
+      if(typeof d.werr_energy==='number') werrEnergy=d.werr_energy;
       sensorOk=(d.ok!==undefined)?Boolean(d.ok):true;
       throttleOk=Boolean(d.throttle_ok);
       if(throttleOk && typeof d.throttle==='number'){
@@ -199,7 +211,7 @@ function connect(){
     }catch(_){}
   };
   ws.onclose=()=>{
-    wsConnected=false;sensorOk=false;
+    wsConnected=false;sensorOk=false;activeWs=null;
     document.getElementById('dot').className='dot';
     document.getElementById('stTxt').innerText='Klavye Modu (Pico aranıyor...)';
     document.getElementById('sensBadge').innerText='KLAVYE YEDEK';
@@ -208,7 +220,12 @@ function connect(){
 }
 connect();
 
-function zero(){offset=rawAngle;}
+function zero(){
+  offset=rawAngle;
+  if(activeWs && activeWs.readyState===1){
+    try{activeWs.send('{"cmd":"recenter"}'); offset=0; rawAngle=0;}catch(_){}
+  }
+}
 function openView(id){
   activeMode=id;
   document.getElementById('hubView').style.display=(id==='hubView')?'flex':'none';
@@ -312,8 +329,22 @@ function computeWerrAutopilotSteer(){
   return Math.max(-75,Math.min(75,(rel*180/Math.PI)*1.3));
 }
 
-// --- MOD 3: LAMBA KONTROL (Tasmota / WLED / Custom + Kapama Kilidi) ---
+// --- MOD 3: LAMBA KONTROL (Tasmota / WLED / Custom + Kapama Kilidi + Kalıcı Ayar) ---
 let lampOn=false, lastSentDim=-1, lastFetchTime=0;
+(function initLampPrefs(){
+  try{
+    const savedIp=localStorage.getItem('dumen_lamp_ip');
+    const savedProto=localStorage.getItem('dumen_lamp_proto');
+    if(savedIp) document.getElementById('lampIp').value=savedIp;
+    if(savedProto) document.getElementById('lampProto').value=savedProto;
+  }catch(_){}
+  document.getElementById('lampIp').addEventListener('change',e=>{
+    try{localStorage.setItem('dumen_lamp_ip',e.target.value.trim());}catch(_){}
+  });
+  document.getElementById('lampProto').addEventListener('change',e=>{
+    try{localStorage.setItem('dumen_lamp_proto',e.target.value);}catch(_){}
+  });
+})();
 function toggleLamp(){
   lampOn=!lampOn;
   const btn=document.getElementById('lampToggleBtn');
@@ -331,7 +362,15 @@ function sendLampCmd(level){
   bulb.style.background=level>0?`rgba(251,191,36,${0.2+level/125})`:'#1e293b';
   bulb.style.boxShadow=level>0?`0 0 ${level/2}px #fbbf24`:'none';
   const ip=document.getElementById('lampIp').value.trim();
-  if(!ip) return;
+  const msgEl=document.getElementById('lampMsg');
+  if(!ip){
+    msgEl.innerText='Önizleme modu (ağ komutu için 192.168.4.x IP girin)';
+    return;
+  }
+  if(!/^[a-zA-Z0-9.-]+(:\d+)?$/.test(ip)){
+    msgEl.innerText='Geçersiz IP/host biçimi (örnek: 192.168.4.2)';
+    return;
+  }
   const proto=document.getElementById('lampProto').value;
   let url=`http://${ip}/cm?cmnd=Dimmer%20${level}`;
   if(proto==='wled'){
@@ -340,6 +379,7 @@ function sendLampCmd(level){
   }else if(proto==='custom'){
     url=`http://${ip}/dim?v=${level}`;
   }
+  msgEl.innerText=`Gönderildi -> ${proto.toUpperCase()} %${level} (${ip})`;
   fetch(url,{mode:'no-cors'}).catch(()=>{});
 }
 
@@ -405,12 +445,15 @@ function mainLoop(){
     document.getElementById('angTxt').innerText=cl.toFixed(1)+'°';
     document.getElementById('knTxt').innerText=knots.toFixed(1)+' kn';
     document.getElementById('hd').innerText=String(Math.round(((ship.h*180/Math.PI)+450)%360)).padStart(3,'0')+'°';
+    document.getElementById('werrEn').innerText=werrEnergy.toFixed(2);
 
     if(Math.random()<.55) wakes.push({x:ship.x-Math.cos(ship.h)*24,y:ship.y-Math.sin(ship.h)*24,s:5,a:.4});
     for(let i=wakes.length-1;i>=0;i--){wakes[i].s+=.35;wakes[i].a-=.008;if(wakes[i].a<=0)wakes.splice(i,1);}
     for(let i=buoys.length-1;i>=0;i--){
       const b=buoys[i];b.p+=.08;
-      if(Math.hypot(ship.x-b.x,ship.y-b.y)<b.r+22){score+=100;document.getElementById('sc').innerText=score;buoys.splice(i,1);addBuoy();}
+      const bDist=Math.hypot(ship.x-b.x,ship.y-b.y);
+      if(bDist>1200){buoys.splice(i,1);addBuoy();continue;}
+      if(bDist<b.r+22){score+=100;document.getElementById('sc').innerText=score;buoys.splice(i,1);addBuoy();}
     }
     for(let i=islands.length-1;i>=0;i--){
       const isl=islands[i];

@@ -132,7 +132,7 @@ theorem staggered_single_servo_per_subtick (slot : Nat) :
   | n + 5 => omega
 
 -- ============================================================================
--- 5. WERRSOMA 20 ms REFRACTORY REVERSAL GATE
+-- 5. WERRSOMA 40 ms (2x20 ms) REFRACTORY REVERSAL GATE
 -- ============================================================================
 
 def allowReversal (elapsedMs refractoryMs : Nat) : Bool :=

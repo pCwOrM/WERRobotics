@@ -203,12 +203,59 @@ def ws_handshake(req):
     return None
 
 
-def ws_frame(text):
-    p = text.encode("utf-8")
+def ws_frame(text, opcode=0x81):
+    p = text.encode("utf-8") if isinstance(text, str) else text
     l = len(p)
     if l <= 125:
-        return bytes([0x81, l]) + p
-    return bytes([0x81, 126, (l >> 8) & 0xFF, l & 0xFF]) + p
+        return bytes([opcode, l]) + p
+    return bytes([opcode, 126, (l >> 8) & 0xFF, l & 0xFF]) + p
+
+
+def unmask_ws_payload(mask_key, masked_payload):
+    """Unmasks RFC-6455 client-to-server WebSocket payload bytes."""
+    if not mask_key or len(mask_key) != 4:
+        return masked_payload
+    out = bytearray(len(masked_payload))
+    for i in range(len(masked_payload)):
+        out[i] = masked_payload[i] ^ mask_key[i & 3]
+    return bytes(out)
+
+
+async def read_ws_client_frame(reader, max_len=512):
+    """
+    RFC-6455 compliant client frame reader:
+    always drains the 4-byte mask even when payload length is 0 (fixes masked
+    empty Ping/Close desync), supports 16-bit extended length (plen == 126),
+    and returns (opcode, unmasked_payload) or (None, b'') on EOF/overflow.
+    """
+    hdr = await reader.read(2)
+    if not hdr or len(hdr) < 2:
+        return None, b""
+    opcode = hdr[0] & 0x0F
+    masked = bool(hdr[1] & 0x80)
+    plen = hdr[1] & 0x7F
+    if plen == 126:
+        ext = await reader.read(2)
+        if not ext or len(ext) < 2:
+            return None, b""
+        plen = (ext[0] << 8) | ext[1]
+    elif plen == 127:
+        return None, b""
+    if plen > max_len:
+        return None, b""
+    mask_key = b""
+    if masked:
+        mask_key = await reader.read(4)
+        if not mask_key or len(mask_key) < 4:
+            return None, b""
+    payload = b""
+    if plen > 0:
+        payload = await reader.read(plen)
+        if not payload or len(payload) < plen:
+            return None, b""
+    if masked:
+        payload = unmask_ws_payload(mask_key, payload)
+    return opcode, payload
 
 
 async def send_html(writer):
@@ -264,6 +311,17 @@ async def handle_port80(reader, writer):
             await writer.drain()
             return
 
+        # Zero-angle helm recenter endpoint for UI & external bridges
+        if b"GET /api/recenter" in first_line or b"POST /api/recenter" in first_line:
+            helm_filter.angle = 0.0
+            body = ujson.dumps({"ok": True, "angle": 0.0})
+            writer.write(
+                ("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                 "Access-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n" + body).encode()
+            )
+            await writer.drain()
+            return
+
         # Captive Portal probe redirect (Apple / Google / Windows)
         req_low = req.lower()
         if b"host: 192.168.4.1" not in req_low:
@@ -304,21 +362,21 @@ async def handle_port8080(reader, writer):
                 await writer.drain()
                 ws_clients.add(writer)
                 registered = True
-                # Keep connection alive while watching for Close (0x8) or Ping (0x9)
+                # Keep connection alive while handling Close (0x8), Ping (0x9), and Text (0x1)
                 while True:
-                    hdr = await reader.read(2)
-                    if not hdr or len(hdr) < 2:
+                    opcode, payload = await read_ws_client_frame(reader)
+                    if opcode is None or opcode == 0x08:  # EOF or Client Close frame
                         break
-                    opcode = hdr[0] & 0x0F
-                    if opcode == 0x08:  # Client Close frame
-                        break
-                    if opcode == 0x09:  # Client Ping -> Pong
-                        writer.write(b"\x8A\x00")
+                    if opcode == 0x09:  # Client Ping -> Pong (echo unmasked payload)
+                        writer.write(ws_frame(payload[:125], opcode=0x8A))
                         await asyncio.wait_for(writer.drain(), 0.5)
-                    # Drain masked payload if any
-                    plen = hdr[1] & 0x7F
-                    if plen > 0 and plen < 126:
-                        await reader.read(plen + (4 if (hdr[1] & 0x80) else 0))
+                    elif opcode == 0x01 and payload:
+                        try:
+                            cmd_obj = ujson.loads(payload.decode("utf-8"))
+                            if isinstance(cmd_obj, dict) and cmd_obj.get("cmd") == "recenter":
+                                helm_filter.angle = 0.0
+                        except Exception:
+                            pass
         else:
             await send_html(writer)
     except Exception:

@@ -9,7 +9,7 @@ Bu kılavuz, **Prenses Metin (`@PrensesMTN`)** tarafından PR #3 (`ef08a33`) ile
 | Tespit Edilen Sorun (Ham Sürüm: `raw/`) | Uygulanan WERR + WerrSoma Çözümü (`firmware/`) | Gerçek Donanımda Sağlanan Fayda |
 | :--- | :--- | :--- |
 | **1. 5-Servo Eşzamanlı Akım Darbesi (Brownout):** Açılışta 5 servo aynı anda `attach()` oluyor ve her 20 ms tikte 5 servo birden yazılıyor (`1.5 A` - `2.5 A` pik). | **4 ms Faz Kademeli Anti-Brownout Zamanlayıcı** (`5 x 4 ms = 20 ms / 50 Hz`, her alt-adımda en fazla **1 servo** güncellenir) + açılışta 60 ms aralıkla kademeli `attach()`. | 5V güç rayında ani voltaj çökmesi, ESP8266 WDT resetlenmesi ve BearSSL TLS bağlantısının kopması engellenir. |
-| **2. Sert Doğrusal Hareket ve Dişli Aşınması:** Sabit doğrusal adım (`MAX_STEP_DEG_PER_TICK = 6.0`) ani ters yön komutlarında plastik/metal servo dişlilerine darbe vuruyor ve hedef etrafında vızıltı yapıyor. | **WerrSoma `%38.58` GABAerjik İnhibisyon Sönümlemesi** (`TR 2026/016633`) + **20 ms biyofiziksel refrakter yön değiştirme kapısı** + `0.35°` mikro-titreme ölü bölgesi. | Yumruk aç-kapa ve ani duruşlarda tendon çekme yumuşar, dişli sıyırması ve servo ısınması belirgin biçimde azalır. |
+| **2. Sert Doğrusal Hareket ve Dişli Aşınması:** Sabit doğrusal adım (`MAX_STEP_DEG_PER_TICK = 6.0`) ani ters yön komutlarında plastik/metal servo dişlilerine darbe vuruyor ve hedef etrafında vızıltı yapıyor. | **WerrSoma `%38.58` GABAerjik İnhibisyon Sönümlemesi** (`TR 2026/016633`) + **40 ms (2x20 ms) biyofiziksel refrakter yön değiştirme kapısı** + `0.35°` mikro-titreme ölü bölgesi. | Yumruk aç-kapa ve ani ters ping-pong komutlarında tam 1 servo çevrimi korunarak dişli sıyırması ve servo ısınması belirgin biçimde azalır. |
 | **3. ESP8266 Dar RAM Bütçesi ve BearSSL Çakışması:** Standart TinyML veya dinamik bellek kullanan filtreler BearSSL TLS'in ihtiyaç duyduğu ~20 KB heap alanını parçalıyor. | **`WerrCoreEdge.h` (`WERR_CFG_BIONIC_HAND`, `O(1)` / 24-Bayt tohum, `0 Byte Heap`, `<128 B Stack`)** dinamik kazanç modülatörü. | Sıfır `malloc`/`new` ile BearSSL TLS oturum kararlılığı korunur, bellek parçalanması oluşmaz. |
 | **4. Tek-Kare Kamera Sıçramaları (Glitch):** MediaPipe tek bir karede parmağı yanlış okuduğunda servo aniden `0 -> 1` veya `1 -> 0` vuruyor. | **Paper 16 Bounded-Basin Anomali Kalkanı (`TR 2026/020266`):** `<45 ms` içinde `>0.72` ani sıçramayı ilk karede `%61.42` oranında daraltır; bir sonraki kare komutu teyit ederse tam uygular. | Sahte kamera sıçramalarında parmakların sert çarpması kesilir; gerçek hızlı hareketler 1 kare sonra tam hızla tamamlanır. |
 | **5. `loop()` İçinde 5 Saniyelik Bloklayıcı NTP Beklemesi:** `raw/` kodunda NTP saat senkronizasyonu `delay(100)` döngüsüyle ana döngüyü 5 saniye kilitliyor. | **%100 Bloklamayan NTP Yoklaması (`pollNtpNonBlocking`):** Yalnız `WS_USE_TLS = true` modunda arka planda çalışır; servo döngüsü tek 1 ms bile durmaz. | Wi-Fi veya NTP gecikmesinde el donmaz, yerel LAN modunda (`WS_USE_TLS = false`) internet olmadan da anında çalışır. |
@@ -111,8 +111,10 @@ python main.py
 
 *(Alternatif: `uvicorn main:app --host 0.0.0.0 --port 8000`)*
 
+* **`http://<PC_IP>:8000/` (Yerel 5-Parmak Test Konsolu):** Kamera veya bulut olmadan tarayıcıdan 5 parmak kaydırıcısı ve tek tık hazır hareketlerle (`Açık El`, `Yumruk`, `Zafer`, `İşaret`, `Paper 16 Glitch Testi`) bağlı ESP8266 elini anında test edebilirsiniz.
+* **`http://<PC_IP>:8000/health`:** Bağlı robot/web istemci sayısını, `sequence` ve `glitch_count` telemetrisini JSON olarak verir.
 * **`ws://<PC_IP>:8000/ws`**: ESP32-CAM ham JPEG karelerini alır, 21 MediaPipe el noktasından 5 parmağın sürekli `0..180°` açısını (`{"b","i","o","y","s"}`) döner ve bağlı tüm `REKREATIF_HAND_V1` ESP8266 ellerine eşzamanlı yayınlar.
-* **`ws://<PC_IP>:8000/ws/hand`**: Doğrudan ESP8266 biyonik elin bağlandığı yerel `REKREATIF_HAND_V1` sunucusudur (`hello -> register -> snapshot -> hand-motion`).
+* **`ws://<PC_IP>:8000/ws/hand`**: Doğrudan ESP8266 biyonik elin bağlandığı yerel `REKREATIF_HAND_V1` sunucusudur (`hello -> register -> snapshot -> hand-motion -> status`).
 
 ---
 
@@ -132,5 +134,6 @@ python main.py
 
 ```bash
 python sim/test_bionic_hand_werr.py
+python sim/test_e2e_ux_dx_suite.py
 lean lean/WerrBionicHandProof.lean
 ```

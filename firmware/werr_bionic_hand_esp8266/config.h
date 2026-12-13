@@ -45,8 +45,10 @@ static constexpr float    SERVO_DEADBAND_DEG      = 0.35f; // Mikro titreme / vÄ
 
 // WerrSoma GABAerjik Inhibisyon Sonumleme Katsayisi (%38.58 -> TR 2026/016633)
 // Hedefe yaklasirken ve ani yon degisimlerinde disli siyirmasini onler.
+// Her parmak 5x4 ms = 20 ms periyotla guncellendigi icin 40 ms refrakter pencere
+// ani ters yon ping-pong komutlarinda tam 1 servo cevrimini mekanik koruma icin suzer.
 static constexpr float    WERRSOMA_GABA_DAMPING   = 0.3858f;
-static constexpr unsigned long WERRSOMA_REFRACT_MS = 20;   // 20 ms biyofiziksel refrakter kapi
+static constexpr unsigned long WERRSOMA_REFRACT_MS = 40;   // 40 ms (2x20ms) biyofiziksel refrakter kapi
 
 // Paper 16 Bounded-Basin Anomali / Tek-Kare Sicrama KalkanÄ± (TR 2026/020266)
 // Tek karede (<45 ms) 0.72'den buyuk ani norm sicramasi ilk karede sonumlenir;

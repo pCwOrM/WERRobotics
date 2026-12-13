@@ -1,18 +1,21 @@
 """
-WERR + WerrSoma Bionic Hand Vision Backend v2.0 (FastAPI + MediaPipe)
+WERR + WerrSoma Bionic Hand Vision Backend v2.1 (FastAPI + MediaPipe)
 =====================================================================
 Upgrades `raw/robot_el_backend/main.py` from binary all-open/all-closed (0/180)
 to continuous per-finger 21-landmark flexion estimation with:
   - WerrSoma 38.58% GABAergic temporal smoothing (TR 2026/016633)
   - Paper 16 single-frame landmark glitch contraction (TR 2026/020266)
+  - NaN / Inf / malformed JSON / invalid marker hardening
+  - Built-in local 5-finger Bench Test Console at `GET /` + telemetry at `GET /health`
   - Dual WebSocket endpoints:
       * `/ws`      : Legacy ESP32-CAM frame upload -> continuous 0..180 deg {"b","i","o","y","s"}
-      * `/ws/hand` : Local `REKREATIF_HAND_V1` hub (hello -> register -> snapshot -> hand-motion)
+      * `/ws/hand` : Local `REKREATIF_HAND_V1` hub (hello -> register -> snapshot -> hand-motion -> status)
                      directly compatible with `firmware/werr_bionic_hand_esp8266/`
 """
 
+import json
 import math
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 try:
     import cv2
@@ -24,6 +27,7 @@ except ImportError:
 
 try:
     from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+    from fastapi.responses import HTMLResponse
     HAS_FASTAPI = True
 except ImportError:
     HAS_FASTAPI = False
@@ -51,7 +55,9 @@ LEGACY_KEY_MAP = {
 
 
 def clamp(v: float, lo: float = 0.0, hi: float = 1.0) -> float:
-    return lo if v < lo else (hi if v > hi else v)
+    if not isinstance(v, (int, float)) or not math.isfinite(v):
+        return lo
+    return lo if v < lo else (hi if v > hi else float(v))
 
 
 def joint_flexion_norm(p_mcp: Tuple[float, float, float],
@@ -77,21 +83,31 @@ class WerrSomaHandFilter:
     """
     Applies WerrSoma 38.58% GABAergic temporal smoothing and Paper 16
     single-frame landmark glitch contraction to 5 continuous finger norms.
+    Strictly rejects NaN, Infinity, and non-numeric inputs without state poisoning.
     """
 
     def __init__(self, gaba_damping: float = WERRSOMA_GABA_DAMPING):
-        self.gaba = gaba_damping
+        self.gaba = clamp(gaba_damping, 0.0, 0.99)
         self.state: Dict[str, float] = {k: 0.0 for k in FINGER_LANDMARK_TRIPLETS}
         self.pending: Dict[str, float] = {k: 0.0 for k in FINGER_LANDMARK_TRIPLETS}
         self.glitch_count: int = 0
 
     def update(self, raw_norms: Dict[str, float]) -> Dict[str, float]:
+        if not isinstance(raw_norms, dict):
+            return {}
         pass_through = 1.0 - self.gaba  # 0.6142
         out: Dict[str, float] = {}
         for name, val in raw_norms.items():
             if name not in self.state:
                 continue
-            nv = clamp(float(val), 0.0, 1.0)
+            try:
+                fv = float(val)
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(fv):
+                continue
+
+            nv = clamp(fv, 0.0, 1.0)
             prev = self.state[name]
             delta = nv - prev
 
@@ -124,10 +140,104 @@ def extract_finger_norms(landmarks: List[Tuple[float, float, float]]) -> Dict[st
     return res
 
 
+BENCH_CONSOLE_HTML = """<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WERR + WerrSoma Biyonik El Yerel Test Konsolu</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#071318;color:#f8fafc;min-height:100vh;padding:20px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:620px;display:flex;flex-direction:column;gap:16px}
+  .card{background:#0f252c;border:1px solid rgba(56,189,248,.28);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  h1{font-size:1.2rem;color:#38bdf8}
+  .meta{font-size:.82rem;color:#94a3b8;display:flex;gap:12px;flex-wrap:wrap}
+  .pill{padding:3px 10px;border-radius:999px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#6ee7b7;font-family:monospace;font-size:.78rem}
+  .row{display:grid;grid-template-columns:96px 1fr 56px;align-items:center;gap:10px}
+  input[type=range]{width:100%;accent-color:#38bdf8}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#0e7490;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer;font-size:.82rem}
+  button:hover{background:#0284c7}
+  .warn{background:#b45309}
+  pre{background:#061014;padding:10px;border-radius:8px;font-size:.75rem;color:#7dd3fc;overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>WERR + WerrSoma Biyonik El Yerel Test Konsolu</h1>
+    <div class="meta">
+      <span id="wsSt" class="pill">Baglaniyor...</span>
+      <span id="robSt" class="pill">Robot: 0</span>
+      <span id="seqSt" class="pill">Seq: 0</span>
+    </div>
+  </div>
+  <div class="card" id="sliders"></div>
+  <div class="card">
+    <div class="btns">
+      <button onclick="preset({thumb:0,index:0,middle:0,ring:0,little:0})">Acik El (0.0)</button>
+      <button onclick="preset({thumb:1,index:1,middle:1,ring:1,little:1})">Yumruk (1.0)</button>
+      <button onclick="preset({thumb:0.9,index:0,middle:0,ring:1,little:1})">Zafer</button>
+      <button onclick="preset({thumb:0.85,index:0,middle:1,ring:1,little:1})">Isaret</button>
+      <button class="warn" onclick="glitchTest()">Paper 16 Glitch Testi</button>
+    </div>
+    <pre id="log">Hazir.</pre>
+  </div>
+</div>
+<script>
+const NAMES=[['thumb','Basparmak'],['index','Isaret'],['middle','Orta'],['ring','Yuzuk'],['little','Serce']];
+const state={thumb:0,index:0,middle:0,ring:0,little:0};
+const box=document.getElementById('sliders');
+NAMES.forEach(([k,label])=>{
+  const d=document.createElement('div'); d.className='row';
+  d.innerHTML=`<label>${label}</label><input id="s_${k}" type="range" min="0" max="1" step="0.01" value="0"><span id="v_${k}">0.00</span>`;
+  box.appendChild(d);
+  d.querySelector('input').addEventListener('input',e=>{
+    state[k]=parseFloat(e.target.value);
+    document.getElementById('v_'+k).innerText=state[k].toFixed(2);
+    sendMotion();
+  });
+});
+let ws=null, seq=0;
+function connect(){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(`${proto}://${location.host}/ws/hand`);
+  ws.onopen=()=>{document.getElementById('wsSt').innerText='WS Acik';};
+  ws.onmessage=ev=>{
+    const m=JSON.parse(ev.data);
+    if(m.type==='hello'){ws.send(JSON.stringify({type:'register',role:'web',marker:m.marker}));}
+    if(m.status){document.getElementById('robSt').innerText='Robot: '+(m.status.robotClients||0);}
+    document.getElementById('log').innerText=JSON.stringify(m);
+  };
+  ws.onclose=()=>{document.getElementById('wsSt').innerText='Yeniden baglaniyor...';setTimeout(connect,2000);};
+}
+function sendMotion(){
+  if(!ws||ws.readyState!==1)return;
+  seq++;
+  document.getElementById('seqSt').innerText='Seq: '+seq;
+  ws.send(JSON.stringify({type:'hand-motion',marker:'REKREATIF_HAND_V1',sequence:seq,fingers:state}));
+}
+function preset(p){
+  Object.keys(p).forEach(k=>{state[k]=p[k];document.getElementById('s_'+k).value=p[k];document.getElementById('v_'+k).innerText=p[k].toFixed(2);});
+  sendMotion();
+}
+function glitchTest(){
+  preset({thumb:0,index:0,middle:0,ring:0,little:0});
+  setTimeout(()=>preset({thumb:1,index:1,middle:1,ring:1,little:1}),25);
+  setTimeout(()=>preset({thumb:0,index:0,middle:0,ring:0,little:0}),55);
+}
+connect();
+</script>
+</body>
+</html>"""
+
+
 if HAS_FASTAPI:
-    app = FastAPI(title="WERR + WerrSoma Bionic Hand Vision Backend v2.0")
+    app = FastAPI(title="WERR + WerrSoma Bionic Hand Vision Backend v2.1")
     hand_filter = WerrSomaHandFilter()
     robot_clients: List[WebSocket] = []
+    web_clients: List[WebSocket] = []
     seq_counter = 0
 
     hands_model = None
@@ -140,6 +250,43 @@ if HAS_FASTAPI:
             min_tracking_confidence=0.55,
         )
 
+    async def _broadcast_status():
+        pkt = {
+            "type": "status",
+            "marker": WS_MARKER,
+            "status": {
+                "webClients": len(web_clients),
+                "robotClients": len(robot_clients),
+            },
+        }
+        for group in (robot_clients, web_clients):
+            dead = []
+            for client in list(group):
+                try:
+                    await client.send_json(pkt)
+                except Exception:
+                    dead.append(client)
+            for client in dead:
+                if client in group:
+                    group.remove(client)
+
+    @app.get("/", response_class=HTMLResponse)
+    async def bench_console():
+        return BENCH_CONSOLE_HTML
+
+    @app.get("/health")
+    async def health():
+        return {
+            "ok": True,
+            "protocol": WS_MARKER,
+            "cv_stack": HAS_CV_STACK,
+            "web_clients": len(web_clients),
+            "robot_clients": len(robot_clients),
+            "sequence": seq_counter,
+            "glitch_count": hand_filter.glitch_count,
+            "fingers": dict(hand_filter.state),
+        }
+
     @app.websocket("/ws/hand")
     async def rekreatif_hand_hub(websocket: WebSocket):
         """Local REKREATIF_HAND_V1 compatible hub for direct offline ESP8266 testing."""
@@ -149,16 +296,40 @@ if HAS_FASTAPI:
         role = "unknown"
         try:
             while True:
-                msg = await websocket.receive_json()
+                raw_text = await websocket.receive_text()
+                try:
+                    msg = json.loads(raw_text)
+                except (ValueError, TypeError):
+                    await websocket.send_json({"type": "error", "message": "invalid_json"})
+                    continue
+
+                if not isinstance(msg, dict):
+                    await websocket.send_json({"type": "error", "message": "expected_json_object"})
+                    continue
+
                 mtype = msg.get("type", "")
+                marker = msg.get("marker", "")
+                if marker != WS_MARKER:
+                    await websocket.send_json({"type": "error", "message": "invalid_marker"})
+                    continue
+
                 if mtype == "register":
                     role = msg.get("role", "web")
-                    if role == "robot" and websocket not in robot_clients:
-                        robot_clients.append(websocket)
+                    if role == "robot":
+                        if websocket not in robot_clients:
+                            robot_clients.append(websocket)
+                    else:
+                        role = "web"
+                        if websocket not in web_clients:
+                            web_clients.append(websocket)
+
                     await websocket.send_json({
                         "type": "registered",
                         "marker": WS_MARKER,
-                        "status": {"webClients": 1, "robotClients": len(robot_clients)},
+                        "status": {
+                            "webClients": len(web_clients),
+                            "robotClients": len(robot_clients),
+                        },
                     })
                     if role == "robot":
                         await websocket.send_json({
@@ -167,8 +338,15 @@ if HAS_FASTAPI:
                             "sequence": 0,
                             "fingers": dict(hand_filter.state),
                         })
+                    await _broadcast_status()
                 elif mtype == "hand-motion":
-                    filtered = hand_filter.update(msg.get("fingers", {}))
+                    fingers = msg.get("fingers")
+                    if not isinstance(fingers, dict):
+                        await websocket.send_json({"type": "error", "message": "invalid_fingers"})
+                        continue
+                    filtered = hand_filter.update(fingers)
+                    if not filtered:
+                        continue
                     seq_counter += 1
                     pkt = {
                         "type": "hand-motion",
@@ -185,9 +363,20 @@ if HAS_FASTAPI:
                     for rc in dead:
                         if rc in robot_clients:
                             robot_clients.remove(rc)
+                else:
+                    await websocket.send_json({"type": "error", "message": "unknown_type"})
         except WebSocketDisconnect:
+            pass
+        finally:
+            changed = False
             if websocket in robot_clients:
                 robot_clients.remove(websocket)
+                changed = True
+            if websocket in web_clients:
+                web_clients.remove(websocket)
+                changed = True
+            if changed:
+                await _broadcast_status()
 
     @app.websocket("/ws")
     async def esp32_cam_vision_endpoint(websocket: WebSocket):
