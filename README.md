@@ -43,6 +43,7 @@
 > - 📘 **[Türkçe Ana Rehber (README_TR.md)](README_TR.md)**: Projenin kapsamlı Türkçe açıklaması, mimari şeması, ham kodlar ile WERR entegrasyonu karşılaştırması ve kurulum adımları.
 > - 📐 **[Türkçe Edge AI Mimari ve Optimum Parametre Kılavuzu (`docs/WERR_EDGE_ARCHITECTURE_TR.md`)](docs/WERR_EDGE_ARCHITECTURE_TR.md)**: Tanjant düzlemi projeksiyonu, 3-Noktalı Tripod, 4-Katmanlı Gaussian Risk Çekirdeği, Cadence Süperkritik Dirgen Çatallanması, GAP-0331 $\mathbb{Z}/9\mathbb{Z}$ (ZMod 9 Principal Ideal I_3 = {0, 3, 6}) modüler cebiri ve her robot için seçilen optimum `WerrConfig` parametrelerinin teknik gerekçeleri.
 > - 🔌 **[Türkçe Donanım Pin Bağlantıları ve Devre Rehberi (`docs/HARDWARE_PINOUT_AND_WIRING_TR.md`)](docs/HARDWARE_PINOUT_AND_WIRING_TR.md)**: Engelden Kaçan Robot, Biyonik Kelebek ve Otonom Market Robotu için eksiksiz Arduino bacak (pin) tabloları.
+> - 🦾 **[5-Servolu Biyonik El WERR + WerrSoma Uygulama Kılavuzu (`docs/BIONIC_HAND_WERR_GUIDE_TR.md`)](docs/BIONIC_HAND_WERR_GUIDE_TR.md)**: `@PrensesMTN` PR #3 sonrası ESP8266 5-servo biyonik el, 4 ms faz kademeli anti-brownout, WerrSoma `%38.58` GABA sönümleme, Paper 16 tek-kare anomali kalkanı, yerel 21-noktalı görüntü işleme sunucusu ve 14 Lean 4 teoremi (`0 sorry`).
 
 <p align="center">
   <img src="assets/demo.gif" alt="WERRobotics Edge AI Parity Demo" width="820" />
@@ -208,6 +209,18 @@ Every hyperparameter of `pCwOrM/werr` (`v0.5.1`) has been audited and configured
 | **Wireless Throttle & 3D Bridge** | Single-node cruise only; Mode 3 lamp toggle conflict | **`throttle_node.py` (`UDP:9000`)** 2nd-node wireless throttle + Tasmota/WLED lamp lock + **`teknosanat_helm_bridge.ts`** (`PrensesMTN/teknosanat-ship` 3D bridge) |
 | **Formal Verification** | Unverified scripts | **`lean/WerrMaritimeHelmProof.lean` (Lean 4.21.0 · 13 Theorems · `0 sorry` · `0` custom axioms)** + 6/6 automated unit tests (`sim/test_pico_dumen_werr.py`) |
 
+### 6. WERR + WerrSoma 5-Servo Bionic Hand (`raw/bionic_hand_esp8266` PR #3 $\to$ `firmware/werr_bionic_hand_esp8266/` & `werr_robot_el_backend/`) (Co-Developed with Prenses Metin)
+
+| Feature | Baseline Client (`raw/bionic_hand_esp8266/` & `raw/robot_el_backend/`) | WERR + WerrSoma v2.0 (`firmware/werr_bionic_hand_esp8266/` & `werr_robot_el_backend/`) |
+| :--- | :--- | :--- |
+| **5-Servo Inrush & Brownout** | All 5 servos attach & update simultaneously on the same 20 ms tick (`1.5–2.5 A` spike) | **4 ms phase-staggered sub-tick scheduler** (max **1 servo/sub-tick**, full 50 Hz per finger) + 60 ms staggered boot attach; cuts peak inrush >40% |
+| **Biocompliant Torque Damping** | Rigid linear step (`MAX_STEP_DEG_PER_TICK = 6.0`) | **WerrSoma `38.58%` GABAergic inhibitory damping (`TR 2026/016633`)** + **20 ms refractory reversal gate** + `0.35°` micro-jitter deadband |
+| **BearSSL TLS RAM Footprint** | No on-device AI kernel | **`WerrCoreEdge.h` Profile 6 (`WERR_CFG_BIONIC_HAND`, `O(1)` 24-Byte seed, `0 Bytes Heap`, `< 128 B Stack`)** — coexists cleanly with BearSSL X509 |
+| **Single-Frame CV Glitch Shield** | `[0, 1]` range check only; single-frame MediaPipe jump slams servo | **Paper 16 Bounded-Basin Anomaly Guard (`TR 2026/020266`)** contracts `<45 ms` jumps `>0.72` by `61.42%` until next-frame confirmation |
+| **NTP & Offline Fail-Safe** | Blocking 5 s `delay(100)` NTP loop; `SAFE_OPEN_ON_DISCONNECT = false` | **100% non-blocking NTP poll** + **8 s offline WerrSoma soft-release** to ergonomic open rest (`0.0`) |
+| **Vision Backend (`robot_el_backend`)** | Binary all-open (`0`) / all-closed (`180`) only | Continuous 21-landmark per-finger curl `[0..1]` + WerrSoma smoothing + local **`/ws/hand` (`REKREATIF_HAND_V1`)** server |
+| **Formal Verification & Tests** | Unverified | **`lean/WerrBionicHandProof.lean` (Lean 4.21.0 · 14 Theorems · `0 sorry` · `0` custom axioms)** + 5/5 automated tests (`sim/test_bionic_hand_werr.py`) |
+
 ---
 
 ## ⚡ Microcontroller Memory & Latency Benchmarks
@@ -259,10 +272,11 @@ WERRobotics/
 │   ├── teknobot/TeknoBotv4_ino.ino           # 6-servo bipedal humanoid with LSM303, HC-SR04, sound & LDR (Burak Salar)
 │   ├── distance_counting/distance_counting.ino # NewPing + I2C LCD ultrasonic distance meter
 │   ├── robot_el_backend/main.py              # ESP32-CAM + MediaPipe WebSocket robotic hand backend
+│   ├── bionic_hand_esp8266/                  # ESP8266 5-servo BearSSL TLS bionic hand baseline (@PrensesMTN PR #3)
 │   └── pico_dumen_hub/                       # Raspberry Pi Pico WH + MPU6050 wireless helm baseline (@PrensesMTN v1.0)
 ├── src/
 │   └── WerrCoreEdge/
-│       └── WerrCoreEdge.h                    # [PHASE 1] WERR v0.5.1 C/C++11 Constant-Storage Edge AI Kernel
+│       └── WerrCoreEdge.h                    # [PHASE 1] WERR v0.5.1 C/C++11 Constant-Storage Edge AI Kernel (6 Profiles)
 ├── firmware/                                 # [PHASE 2] WERR-Seed-Integrated Edge AI Firmware
 │   ├── werr_engelden_kacan/
 │   │   └── werr_engelden_kacan.ino           # iot_safety + game_combat + 4-Tier Gaussian & Cadence Robot
@@ -272,6 +286,8 @@ WERRobotics/
 │   │   └── werr_alisveris_robotu.ino         # smart_router + LCD Telemetry Autonomous Market Robot
 │   ├── werr_teknobot/
 │   │   └── werr_teknobot.ino                 # 6-servo bipedal humanoid with 4 WERR seeds & anti-brownout
+│   ├── werr_bionic_hand_esp8266/             # ESP8266 5-servo WERR + WerrSoma Bionic Hand (BearSSL TLS, 4ms staggered)
+│   ├── werr_robot_el_backend/                # Continuous 21-landmark MediaPipe + WerrSoma + local REKREATIF_HAND_V1 hub
 │   └── werr_pico_dumen_hub/                  # Pico WH Wireless Maritime Helm v2.0 (WERR + Paper 16 + UDP Throttle + 3D Bridge)
 │       ├── main.py                           # Hardware I2C(0), ±1000 dps DLPF, EDNS0 DNS, 30 Hz WS Hub, UDP:9000
 │       ├── werr_maritime_reflex.py           # Constant-Storage (O(1) / 24-Byte) polynomial escape & Paper 16 filter
@@ -279,16 +295,19 @@ WERRobotics/
 │       ├── index.html                        # Offline 3-mode SPA (WERR Autopilot, Spoof Demo, Tasmota/WLED, Keyboard)
 │       └── bridges/teknosanat_helm_bridge.ts # Three.js bridge for PrensesMTN/teknosanat-ship
 ├── lean/
-│   └── WerrMaritimeHelmProof.lean            # Lean 4.21.0 machine-checked maritime helm safety proofs (13 thms, 0 sorry)
+│   ├── WerrMaritimeHelmProof.lean            # Lean 4.21.0 machine-checked maritime helm safety proofs (13 thms, 0 sorry)
+│   └── WerrBionicHandProof.lean              # Lean 4.21.0 machine-checked WerrSoma bionic hand proofs (14 thms, 0 sorry)
 ├── sim/                                      # [PHASE 3] Hardware-in-the-Loop (HIL) Parity & Verification Suite
 │   ├── verify_edge_parity.py                 # Python <-> C++ kernel parity & closed-loop simulator
 │   ├── test_pico_dumen_werr.py               # Automated test suite for Pico WH Maritime Helm v2.0 (6/6 PASS)
+│   ├── test_bionic_hand_werr.py              # Automated test suite for WERR+WerrSoma Bionic Hand v2.0 (5/5 PASS)
 │   └── hil_verification_report.json          # Sealed simulation & GAP-0331 verification output
 └── docs/                                     # [PHASE 4] Bilingual Technical & Hardware Documentation
     ├── WERR_EDGE_ARCHITECTURE.md             # 🇬🇧 Mathematical Model, Parameter Audit & Architecture Guide
     ├── WERR_EDGE_ARCHITECTURE_TR.md          # 🇹🇷 Matematiksel Model, Parametre Analizi ve Mimari Kılavuzu
     ├── HARDWARE_PINOUT_AND_WIRING.md         # 🇬🇧 Full Hardware Pinout & Wiring Guide
-    └── HARDWARE_PINOUT_AND_WIRING_TR.md      # 🇹🇷 Donanım Pin Bağlantıları ve Devre Rehberi
+    ├── HARDWARE_PINOUT_AND_WIRING_TR.md      # 🇹🇷 Donanım Pin Bağlantıları ve Devre Rehberi
+    └── BIONIC_HAND_WERR_GUIDE_TR.md          # 🇹🇷 5-Servo ESP8266 Bionic Hand WERR + WerrSoma Guide (@PrensesMTN PR #3)
 ```
 
 ---
@@ -342,7 +361,7 @@ All monographs, formal Lean 4 specifications, and empirical datasets across the 
 | **15** | **Paper 15: Empirical OEV** | Empirical OEV & Liquidation Dynamics: Chainlink SVR on Base & Ethereum L1 (v2) | [**`10.5281/zenodo.23623588`**](https://doi.org/10.5281/zenodo.23623588) | [`10.5281/zenodo.23642090`](https://doi.org/10.5281/zenodo.23642090) | [🤗 HF Dataset (`1.16k+ views, 126 likes`)](https://huggingface.co/datasets/pCwOrM/werracle-oev-liquidation-dataset-2026) • 94.4% Aggregate / 98.3% Median SVR Recapture | [`pCwOrM/werracle`](https://github.com/pCwOrM/werracle) • [`pCwOrM/werrealm`](https://github.com/pCwOrM/werrealm) |
 | **16** | **Paper 16: Holomorphic Collatz** | Spectral Stability, Fatou Basin Contraction & Multipliers in Holomorphic Collatz Dynamics (v1) | [**`10.5281/zenodo.24060393`**](https://doi.org/10.5281/zenodo.24060393) | [`10.5281/zenodo.24060394`](https://doi.org/10.5281/zenodo.24060394) | [`arXiv:2611.11641`](https://arxiv.org/abs/2611.11641) • **Lean 4 (`20 Theorems, 0 sorry`, `CollatzAttractor.lean`)** • `μ_f({1,2}) = 3/4 < 1` | [`pCwOrM/general-divisor-theorem`](https://github.com/pCwOrM/general-divisor-theorem) • [`pCwOrM/fractal-neural-synthesis`](https://github.com/pCwOrM/fractal-neural-synthesis) |
 | **17** | **Paper 17: GAP-Lean4 Phase 3** | Permutation Group Orders (`GAP-0190`) & Orbit-Stabilizer BFS (`GAP-0247`) in Lean 4 (v0.3.0) | [**`10.5281/zenodo.24448458`**](https://doi.org/10.5281/zenodo.24448458) | [`10.5281/zenodo.24448459`](https://doi.org/10.5281/zenodo.24448459) | **Lean 4 (`30 Audited, 0 sorry`, Rung 3)** • **Rung 4a (`100/100` GAP `4.12.1` Witnesses)** | [`Lexovian/gap-lean4-port`](https://github.com/Lexovian/gap-lean4-port) |
-| **HW** | **Edge Robotics Core** | Constant-Storage Embedded C/C++11 System-1 Reflex Kernel (`WerrCoreEdge.h` v0.5.1) | [**`10.5281/zenodo.22867425`**](https://doi.org/10.5281/zenodo.22867425) | [`10.5281/zenodo.22939253`](https://doi.org/10.5281/zenodo.22939253) | ATmega328P / ESP32 / RP2040 (`0 Bytes Heap`, `<128B Stack`, `TR 2026/016633`, `pico-dumen-hub#1` Merged · **Lean 4 `13 thms, 0 sorry`**) | [`pCwOrM/WERRobotics`](https://github.com/pCwOrM/WERRobotics) |
+| **HW** | **Edge Robotics Core** | Constant-Storage Embedded C/C++11 System-1 Reflex Kernel (`WerrCoreEdge.h` v0.5.1) | [**`10.5281/zenodo.22867425`**](https://doi.org/10.5281/zenodo.22867425) | [`10.5281/zenodo.22939253`](https://doi.org/10.5281/zenodo.22939253) | ATmega328P / ESP8266 / ESP32 / RP2040 (`0 Bytes Heap`, `<128B Stack`, `TR 2026/016633`, `pico-dumen-hub#1` & `WERRobotics#3` Merged · **Lean 4 `27 thms, 0 sorry`**) | [`pCwOrM/WERRobotics`](https://github.com/pCwOrM/WERRobotics) |
 
 
 ---
@@ -352,12 +371,12 @@ All monographs, formal Lean 4 specifications, and empirical datasets across the 
 ### 1. Certified Mathematical Records & Formal Verification (`0 sorry`)
 * **🥇 NSF ICARM Elliptic Curve Rank Leaderboard ([`elliptic-rank.icarm.cloud/user/114`](https://elliptic-rank.icarm.cloud/user/114)):** **230 certified high-rank elliptic curves** (`#4308–#4537`) over $\mathbb{Q}$ with **100% complete prime conductor factorization ($\log N$)** up to Rank $\ge 19$ (`#4323`), achieving **30 First-Place (#1 Gold) Records**, **80 Podium (Top-3)**, and **418 Top-10** placements across 43 categories (building upon the foundational fibration families of Elkies, Dujella, Rubinstein, and Klagsbrun; supported under NSF Grant `DMS-2425401`).
 * **🥇 Schönhage Trilinear Multiplication Tensor Bound ([`arXiv:2610.14263`](https://arxiv.org/abs/2610.14263) • [`CrocSwap/integer-mult-bounds#226`](https://github.com/CrocSwap/integer-mult-bounds/pull/226)):** Constructive 15-round bipartite carrier matching at dimensions $h=23, 25$ eliminating 185 carrier roles and **377,890 physical wires** ($W = 177,284,805 \to 176,906,915$), certifying $\kappa = 826,215,307 / 20,000,000,000,000 \approx 4.131076535 \times 10^{-5}$ ($1.377\times$ net gain over PR #49), formally incorporated into `CrocSwap/integer-mult-bounds` (`commit 50d76881`) and verified in Lean 4 (`0 sorry`).
-* **📐 1,642 Machine-Checked Theorems/Lemmas in Lean 4 (`17 Suites · 105 Files · 0 sorry`, plus `1,653` Curated External Axiom-Free Reference Theorems = `3,295` Searchable):**
+* **📐 1,656 Machine-Checked Theorems/Lemmas in Lean 4 (`17 Suites · 106 Files · 0 sorry`, plus `1,653` Curated External Axiom-Free Reference Theorems = `3,309` Searchable):**
   * **Lean-TR-Law (`pCwOrM/lean-tr-law` `v0.5.0`, Apache-2.0):** 441 original machine-checked Turkish legislation & human-rights treaty theorems (`27` files, `0 sorry`, zero Mathlib) bridged onto `lexifina/lean-us-law` (`75` CC0-1.0 universal legal logic theorems).
   * **Schönhage Trilinear Tensor Compression (`integer-mult-bounds`):** 397 theorems/lemmas (`0 sorry`, [`arXiv:2610.14263`](https://arxiv.org/abs/2610.14263) · [`10.5281/zenodo.23232541`](https://doi.org/10.5281/zenodo.23232541)).
   * **Computational Group Theory (`gap-lean4-port` Phases 1–3):** 100 theorems/lemmas in Phase 1–2 (`pCwOrM/gap-lean4-port`, `v2.0.1`, [`arXiv:2609.38492v2`](https://arxiv.org/abs/2609.38492) · [`10.5281/zenodo.25019442`](https://doi.org/10.5281/zenodo.25019442)) + 162 theorems/lemmas in Phase 3 (`Lexovian/gap-lean4-port`, `arXiv:submit/8416655 [cs.LO]`, [`10.5281/zenodo.24448459`](https://doi.org/10.5281/zenodo.24448459)).
   * **Erdős Problem #30 Sidon Formalizations (`9` Engines, `224` Theorems, `0 sorry`) & GDT (`v3.1.0`):** 91 theorems in Renewal, Zero-$\Psi$ Microscopic Bochner & Cyclic/Linear Anti-Hyperuniformity ([`10.5281/zenodo.25064340`](https://doi.org/10.5281/zenodo.25064340) · `arXiv:submit/8510442 [cs.LO]`) + 51 theorems in Universal-Field Galois Parity & Lasserre-2 ([`10.5281/zenodo.25069726`](https://doi.org/10.5281/zenodo.25069726) · `arXiv:submit/8511047 [cs.LO]`) + 82 theorems in Waves 42–46 ($O(1)$ Root-Disproof, Subgroup Carry-Sum, $1/11$ Spatial-Residue Uncertainty & `C1` Spectral Idempotency) · **General Divisor Theorem (`GDT v3.1.0`):** 82 theorems/lemmas (`0 sorry`, [`10.5281/zenodo.24663045`](https://doi.org/10.5281/zenodo.24663045)).
-  * **Sun Language (`gunes-dili` `v2.0`, `73` theorems), Werracle Fixed-Point (`41`), WerrScienceBridge (`34`), Single-Seed Procedural XOR (`29`, [`arXiv:2612.10752`](https://arxiv.org/abs/2612.10752)), Holomorphic Collatz (`20`, [`arXiv:2611.11641`](https://arxiv.org/abs/2611.11641)), Niemeier $A_8^3$ (`15`), WERRobotics Maritime Helm (`13`, `TR 2026/020266`), WerreduR (`7`) & `werr-pitch-tracker` (`4`):** All `0 sorry` · **External Axiom-Free References (Cited with Attribution):** [`richardsondx/lean-geometry-pde`](https://github.com/richardsondx/lean-geometry-pde) (659 MIT), [`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers) curated `PaperLib` core (630 Apache-2.0, `0 megatheorem`), [`OperatorPhoenix/lean4-standalone-proofs`](https://github.com/OperatorPhoenix/lean4-standalone-proofs) (289 Apache-2.0/CC-BY-4.0), and [`lexifina/lean-us-law`](https://github.com/lexifina/lean-us-law) (75 CC0-1.0) indexed in [`werr.lean_registry`](https://github.com/pCwOrM/werr) & [`hermes-verifiable-math`](https://github.com/pCwOrM/hermes-verifiable-math).
+  * **Sun Language (`gunes-dili` `v2.0`, `73` theorems), Werracle Fixed-Point (`41`), WerrScienceBridge (`34`), Single-Seed Procedural XOR (`29`, [`arXiv:2612.10752`](https://arxiv.org/abs/2612.10752)), WERRobotics (`27`: `13` Maritime Helm + `14` WerrSoma Bionic Hand, `TR 2026/020266` & `TR 2026/016633`), Holomorphic Collatz (`20`, [`arXiv:2611.11641`](https://arxiv.org/abs/2611.11641)), Niemeier $A_8^3$ (`15`), WerreduR (`7`) & `werr-pitch-tracker` (`4`):** All `0 sorry` · **External Axiom-Free References (Cited with Attribution):** [`richardsondx/lean-geometry-pde`](https://github.com/richardsondx/lean-geometry-pde) (659 MIT), [`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers) curated `PaperLib` core (630 Apache-2.0, `0 megatheorem`), [`OperatorPhoenix/lean4-standalone-proofs`](https://github.com/OperatorPhoenix/lean4-standalone-proofs) (289 Apache-2.0/CC-BY-4.0), and [`lexifina/lean-us-law`](https://github.com/lexifina/lean-us-law) (75 CC0-1.0) indexed in [`werr.lean_registry`](https://github.com/pCwOrM/werr) & [`hermes-verifiable-math`](https://github.com/pCwOrM/hermes-verifiable-math).
 ### 2. Curated Ecosystem Recognitions & Benchmark Evaluations
 * **Merged Upstream Pull Requests:**
   * ✅ **[`wbierbower/awesome-physics#16`](https://github.com/wbierbower/awesome-physics/pull/16):** Featured in *Quantum Physics* for unitary Black Hole Page Curve simulation.

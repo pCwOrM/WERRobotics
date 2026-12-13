@@ -34,7 +34,8 @@
 🌐 **Dil Seçici & İnteraktif Canlı Web Simülatörü:**  
 **[🇬🇧 English Main Page (README.md)](README.md)** | **🇹🇷 Türkçe Dokümantasyon (Aktif)** | **[🚀 Canlı Web Simülatörü & Portalı (pcworm.github.io/WERRobotics)](https://pcworm.github.io/WERRobotics/)**
 
-> 🎮 **[İnteraktif Web Simülasyonu & Anlatım Portalını Başlat](https://pcworm.github.io/WERRobotics/)**: Tarayıcı üzerinden doğrudan test edebileceğiniz Engelden Kaçan Robot, Biyonik Kelebek ve Çizgi/Market Robotu WERR omurilik refleksi laboratuvarı.
+> 🎮 **[İnteraktif Web Simülasyonu & Anlatım Portalını Başlat](https://pcworm.github.io/WERRobotics/)**: Tarayıcı üzerinden doğrudan test edebileceğiniz Engelden Kaçan Robot, Biyonik Kelebek, Çizgi/Market Robotu ve Biyonik El WERR omurilik refleksi laboratuvarı.
+> 🦾 **[5-Servolu Biyonik El WERR + WerrSoma Uygulama Kılavuzu (`docs/BIONIC_HAND_WERR_GUIDE_TR.md`)](docs/BIONIC_HAND_WERR_GUIDE_TR.md)**: `@PrensesMTN` PR #3 üzerine inşa edilen WerrSoma `%38.58` GABA sönümlemeli ESP8266 firmware, 4 ms faz kademeli anti-brownout, yerel 21-noktalı görüntü işleme sunucusu ve 14 Lean 4 teoremi (`0 sorry`).
 
 ---
 
@@ -143,6 +144,7 @@ Aşağıdaki sonuçlar, **10.000 adımlık gerçekçi Monte Carlo robotik simül
 | **İki Ayaklı İnsansı Denge (Teknobot)** | Sert ivmeölçer eşikleri; yürüme adımında sahte alarm | `WERR_SEED_SECURITY_GUARD` ile dinamik postür & devrilme koruması | **🤖 Sahte Alarmsız Kararlı Denge & Flail Alarmı** |
 | **Servo Reset Koruması (Anti-Brownout)** | 6 servo eşzamanlı çekimde voltaj çökmesi / MCU reset | Faz kademeli mikro-ofset servo sürüşü (inrush dalgası <%40) | **⚡ Donanım Resetlenmesi Tamamen Engellendi** |
 | **Kablosuz Deniz Dümeni (`pico-dumen-hub`)** | `±250 °/s` kırpılma, `SoftI2C`, bloklayıcı kalibrasyon, EDNS0 DNS çökmesi ve soket sızıntısı | **Donanımsal `I2C(0)` @ 400 kHz, `±1000 °/s` + 44 Hz DLPF, EDNS0 DNS, WERR Cadence Otopilot, Paper 16 GPS Spoof Kalkanı (`TR 2026/020266`), 2. Pico Kablosuz Gaz Kolu & Lean 4 (`13 Teorem, 0 sorry`)** | **⛵ Sergi & Saha Düzeyi Deniz Sibernetiği (`firmware/werr_pico_dumen_hub/`)** |
+| **5-Servolu Biyonik El (`bionic_hand_esp8266` PR #3)** | Eşzamanlı 5-servo akım sıçraması, sabit doğrusal adım, bloklayıcı 5 sn NTP ve ikili `0/180` backend | **WerrSoma `%38.58` GABA sönümleme (`TR 2026/016633`), 4 ms faz kademeli anti-brownout, Paper 16 tek-kare anomali kalkanı, bloklamayan NTP, sürekli 21-noktalı yerel backend & Lean 4 (`14 Teorem, 0 sorry`)** | **🦾 Biyouyumlu & Dişli Korumalı Biyonik El (`firmware/werr_bionic_hand_esp8266/`)** |
 
 ---
 

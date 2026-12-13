@@ -227,6 +227,29 @@ static const WerrConfig WERR_CFG_BIPED_HUMANOID = {
     1.25f   // temp_choice
 };
 
+/**
+ * Profile 6: WERR_CFG_BIONIC_HAND (werr_bionic_hand_esp8266.ino)
+ * Purpose: 5-Servo BearSSL TLS Bionic Hand with WerrSoma GABAergic Damping (TR 2026/016633).
+ *   - res=6 (6x6 = 36 pixels, Z/9Z modular harmonic, BearSSL-safe 0-Byte heap footprint).
+ *   - max_iter=18 (2x9 depth, <0.25 ms on 160 MHz ESP8266).
+ *   - tripod=true, [1,1,1] sharpness=2.2, smooth Cadence (lambda=0.16, alpha=0.50, beta=0.20).
+ */
+static const WerrConfig WERR_CFG_BIONIC_HAND = {
+    6,      // resolution
+    18,     // max_iter
+    true,   // tripod
+    true,   // enable_domain
+    true,   // enable_lexical
+    true,   // enable_resonance
+    0.12f,  // bandwidth
+    0.90f,  // cusp_cutoff
+    0.16f,  // cadence_lambda
+    0.50f,  // cadence_alpha
+    0.20f,  // cadence_beta
+    0.85f,  // deadlock_threshold
+    1.25f   // temp_choice
+};
+
 // ============================================================================
 // 3. DATA STRUCTURES FOR EDGE REFLEX DECISIONS
 // ============================================================================
