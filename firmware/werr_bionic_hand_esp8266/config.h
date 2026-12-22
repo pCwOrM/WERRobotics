@@ -56,8 +56,10 @@ static constexpr unsigned long WERRSOMA_REFRACT_MS = 40;   // 40 ms (2x20ms) biy
 static constexpr float    GLITCH_JUMP_THRESHOLD   = 0.72f;
 static constexpr unsigned long GLITCH_WINDOW_MS   = 45;
 
-// Baglanti kopunca 8 saniye sonra eli WerrSoma sonumlemeli guvenli acik (0.0) konuma al
-static constexpr bool     SAFE_OPEN_ON_DISCONNECT = true;
+// Baglanti kopunca eli otomatik acik (0.0) konuma alsin mi?
+// Varsayilan false: el kapaliyken baglanti kopsa veya sekme kapansa bile mevcut pozunu korur.
+// Gozetimsiz fuar/sergi demolarinda guvenli acilis icin true yapabilirsiniz.
+static constexpr bool     SAFE_OPEN_ON_DISCONNECT = false;
 static constexpr unsigned long DISCONNECT_SAFE_MS = 8000;
 
 // ============================================================================

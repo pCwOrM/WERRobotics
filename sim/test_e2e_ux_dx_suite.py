@@ -250,7 +250,8 @@ def test_bionic_firmware_dx_and_timing_invariants():
     assert "WS_USE_TLS = true" in cfg
     assert 'WIFI_SSID = "YOUR_WIFI_SSID"' in cfg
     assert 'WIFI_PASS = "YOUR_WIFI_PASSWORD"' in cfg
-    assert "SAFE_OPEN_ON_DISCONNECT = true" in cfg
+    assert "SAFE_OPEN_ON_DISCONNECT = false" in cfg
+    assert "ESP.getResetReason()" in ino
     assert "beginSslWithCA" in ino
     assert "webSocket.begin(WS_HOST, WS_PORT, WS_PATH)" in ino
     assert "setInsecure" not in ino

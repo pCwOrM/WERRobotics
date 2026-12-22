@@ -36,6 +36,7 @@ except ImportError:
 WS_MARKER = "REKREATIF_HAND_V1"
 WERRSOMA_GABA_DAMPING = 0.3858
 GLITCH_JUMP_THRESHOLD = 0.72
+HOLD_POSE_WHEN_NO_HAND = True  # Kameradan el ciktiginda mevcut pozu koru (ani acilmayi onler)
 
 # MediaPipe 21-landmark indices: (MCP, PIP, TIP) per finger
 FINGER_LANDMARK_TRIPLETS = {
@@ -398,6 +399,8 @@ if HAS_FASTAPI:
                     if results.multi_hand_landmarks:
                         lms = [(lm.x, lm.y, lm.z) for lm in results.multi_hand_landmarks[0].landmark]
                         raw_norms = extract_finger_norms(lms)
+                    elif HOLD_POSE_WHEN_NO_HAND:
+                        raw_norms = dict(hand_filter.state)
                     else:
                         raw_norms = {k: 0.0 for k in FINGER_LANDMARK_TRIPLETS}
 

@@ -528,8 +528,9 @@ void setup() {
   Serial.println(F("  WERR + WerrSoma BIYONIK EL v2.0 (ESP8266 / 5 SERVO)     "));
   Serial.println(F("  O(1) 24B Seed | %38.58 GABA Damping | Anti-Brownout     "));
   Serial.println(F("=========================================================="));
-  Serial.printf("[SYS] CPU: %u MHz | FreeHeap: %u B\n",
+  Serial.printf("[SYS] CPU: %u MHz | Reset: %s | FreeHeap: %u B\n",
                 static_cast<unsigned>(ESP.getCpuFreqMHz()),
+                ESP.getResetReason().c_str(),
                 static_cast<unsigned>(ESP.getFreeHeap()));
 
   initServosStaggered();

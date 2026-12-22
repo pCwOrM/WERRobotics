@@ -62,7 +62,7 @@ def test_secret_hygiene_and_tls_enforcement():
     assert 'beginSslWithCA' in ino
     assert 'WERR_CFG_BIONIC_HAND' in ino
     assert 'WERRSOMA_GABA_DAMPING' in ino
-    assert 'SAFE_OPEN_ON_DISCONNECT = true' in cfg
+    assert 'SAFE_OPEN_ON_DISCONNECT = false' in cfg
 
 
 def test_legacy_angle_conversion_bounds():
