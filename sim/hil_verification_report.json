@@ -407,7 +407,7 @@
       ]
     },
     {
-      "scenario": "Tesla 3-6-9 Harmonic Resonance",
+      "scenario": "Z/9Z Modular Residue Resonance",
       "profile": "WERR_CFG_BIONIC_KINEMATICS",
       "max_wing_angle_deg": 125,
       "next_homeostatic_rest_ms": 4325,

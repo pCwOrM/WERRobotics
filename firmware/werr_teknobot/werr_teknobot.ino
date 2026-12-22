@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * werr_teknobot.ino — WERR v0.5.1 Zero-Memory System-1 Edge AI Teknobot Humanoid
+ * werr_teknobot.ino — WERR v0.5.1 Constant-Storage O(1) System-1 Edge AI Teknobot Humanoid
  * ============================================================================
  * Repository           : https://github.com/pCwOrM/WERRobotics
  * Baseline Author      : Burak Salar (TeknoBotv4_ino.ino)
@@ -15,7 +15,7 @@
  *   - Cadence Config   : lambda=0.20, alpha=0.50, beta=0.22, deadlock_threshold=0.85
  *   - Softmax Temp     : 1.25 (Calibrated JevBench temperature)
  *
- * CONNECTED CANONICAL MANDELBROT SEEDS:
+ * CONNECTED CANONICAL COMPLEX QUADRATIC BOUNDARY SEEDS:
  *   1) WERR_SEED_SECURITY_GUARD (cx = -0.74364389, cy = 0.13182590, zoom = 120.0)
  *      -> Postural Equilibrium & 3-Axis Accel (LSM303) Anti-Fall Guard.
  *   2) WERR_SEED_IOT_SAFETY     (cx = -0.74500000, cy = 0.11200000, zoom = 85.0)
@@ -124,7 +124,7 @@ void setup() {
     pinMode(sesPin, INPUT);
 
     Serial.println(F("\n========================================================"));
-    Serial.println(F("   TEKNOBOT V4 + WERR v0.5.1 ZERO-MEMORY EDGE AI CORE   "));
+    Serial.println(F("   TEKNOBOT V4 + WERR v0.5.1 CONSTANT-STORAGE EDGE AI   "));
     Serial.println(F("========================================================"));
     Serial.println(F("Profile : WERR_CFG_BIPED_HUMANOID (6x6 @ 18 iter, Tripod=ON)"));
     Serial.println(F("Heap RAM: 0 Bytes (Pure Zero-Malloc Stack Guarantee)"));

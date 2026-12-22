@@ -4,9 +4,9 @@
  * ============================================================================
  * Repository           : https://github.com/pCwOrM/WERRobotics
  * Baseline Sketch      : C:\Setup\robotics\engeldenkacan.ino (@PrensesMTN)
- * WERR Core Version    : pCwOrM/werr v0.5.1 (Zero-Memory System-1 Edge AI)
+ * WERR Core Version    : pCwOrM/werr v0.5.1 (Constant-Storage O(1) System-1 Edge AI)
  * Active Config Profile: WERR_CFG_OBSTACLE_REFLEX
- *   - resolution = 6 (6x6 = 36 pixels/scale, 108 pixels Tripod — Tesla 3-6-9 harmonic)
+ *   - resolution = 6 (6x6 = 36 pixels/scale, 108 pixels Tripod — Z/9Z Modular Residue Ring harmonic)
  *   - max_iter   = 18 (2 x 9 harmonic depth, ~1.15 ms on 16 MHz ATmega328P)
  *   - tripod     = true (3-Point Multi-Scale {0.60x, 1.00x, 1.60x})
  *   - orthogonal = [1, 1, 1] Hybrid (DomainGate 0.45f proj + 2.2f Gaussian sharpness)

@@ -460,7 +460,7 @@
     <h1>Robotlara Fraktal Omurilik Refleksi</h1>
     <p>
       Geleneksel robotik kodlarında kullanılan kaba <code>if (mesafe &lt; 20)</code> kuralları yerine,
-      Mandelbrot fraktal kaçış sınırlarını (&part;M) mikrodenetleyicilere (Arduino) entegre eden dünyanın ilk sabit-depolamalı (0 Byte Heap) Edge AI karar motoru.
+      Karmaşık Kuadratik Sınır Dinamiklerini (&part;M) mikrodenetleyicilere (Arduino, ESP8266/ESP32, RP2040) entegre eden sabit-depolamalı (O(1) / 24-Bayt, 0 Byte Heap) Edge AI karar motoru.
     </p>
   </section>
 
@@ -685,13 +685,13 @@
           Geleneksel engelden kaçan robotlar bir köşeye (örneğin iki duvarın birleştiği V şeklindeki bir noktaya) girdiğinde; sol taraf da sağ taraf da eşit uzaklıkta engel gösterir. Robot şaşkına döner, sağa mı sola mı döneceğini bilemez ve titreyerek kilitlenir (deadlock).
         </p>
         <p>
-          <strong>WERR Çözümü:</strong> Doğadaki Mandelbrot kümesi kaos sınırları sonsuz çeşitlilik barındırır. Robot tam eşit bir açmazla karşılaştığında, WERR'in <em>Cadence Çatallanma Mekanizması</em> aradaki simetriyi matematiksel olarak kırar ve robot hiç duraksamadan zarif bir kavisle köşeden kurtulur.
+          <strong>WERR Çözümü:</strong> Karmaşık Kuadratik Sınır Dinamikleri (&part;M) sonsuz yapısal çeşitlilik barındırır. Robot tam eşit bir açmazla karşılaştığında, WERR'in <em>Cadence Çatallanma Mekanizması</em> aradaki simetriyi matematiksel olarak kırar ve robot hiç duraksamadan zarif bir kavisle köşeden kurtulur.
         </p>
 
         <h3>🦋 Biyonik Kelebekte Ne Değişti?</h3>
         <ul>
           <li><strong>Eski Yöntem:</strong> Ses sensörü algılandığında motorlar kaba ve sert bir şekilde 0 ile 180 derece arasında dönerdi (mekanik aşınma ve yapay duruş).</li>
-          <li><strong>WERRobotics Yöntemi:</strong> Çevre sesleri Mandelbrot fraktal kadranlarına yansıtılır. Kelebeğin kanatları rüzgârın ve alkışın şiddetine göre organik, süzülen ve biyomimetik doğal bir ritimle çırpınır.</li>
+          <li><strong>WERRobotics Yöntemi:</strong> Çevre sesleri Karmaşık Kuadratik Sınır (&part;M) kadranlarına yansıtılır. Kelebeğin kanatları rüzgârın ve alkışın şiddetine göre organik, süzülen ve biyomimetik doğal bir ritimle çırpınır.</li>
         </ul>
 
         <h3>🤖 6-Servolu İnsansı Robot Teknobot'ta Ne Değişti? (Burak Salar Entegrasyonu)</h3>
@@ -841,7 +841,7 @@
           $$\text{Tripod Zoom Faktörleri} = \{0.60\times, 1.00\times, 1.60\times\}, \quad \text{Ağırlıklar} = \{0.25, 0.50, 0.25\}$$
         </p>
         <p>
-          Mandelbrot sınırına yaklaşırken kaçış adımlarının kesilmesini dengelemek için Abramowitz & Stegun 7.1.26 Gauss CDF sınır ağırlığı uygulanır:
+          Karmaşık Kuadratik Sınır (&part;M) bölgesine yaklaşırken polinom kaçış adımlarının kesilmesini dengelemek için Abramowitz & Stegun 7.1.26 Gauss CDF sınır ağırlığı uygulanır:
         </p>
         <p style="text-align: center; margin: 0.75rem 0;">
           $$\omega(u, h) = \Phi\left(\frac{u}{h}\right) + \Phi\left(\frac{1-u}{h}\right) - 1, \quad W(u, h) = \frac{1}{\text{clamp}(\omega, 0.45, 1.0)}$$

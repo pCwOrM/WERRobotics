@@ -4,7 +4,7 @@
  * ============================================================================
  * Repository           : https://github.com/pCwOrM/WERRobotics
  * Baseline Sketch      : C:\Setup\robotics\kelebek.ino (@PrensesMTN)
- * WERR Core Version    : pCwOrM/werr v0.5.1 (Zero-Memory System-1 Edge AI)
+ * WERR Core Version    : pCwOrM/werr v0.5.1 (Constant-Storage O(1) System-1 Edge AI)
  * Active Config Profile: WERR_CFG_BIONIC_KINEMATICS
  *   - resolution = 12 (12x12 = 144 pixels/scale, digital root 9)
  *   - max_iter   = 36 (Canonical pCwOrM/werr 36-iteration depth for smooth servo curves)

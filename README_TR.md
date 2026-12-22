@@ -41,11 +41,11 @@
 
 ## 🌟 Proje Vizyonu ve Özeti
 
-**`WERRobotics`**, **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** sabit-depolamalı (*Constant-Storage* / $O(1)$) Sistem-1 fraktal karar motorunun ve kanonik Mandelbrot sınır tohumlarının (*Canonical Boundary Seeds*) **[Prenses Metin (`@PrensesMTN`)](https://github.com/PrensesMTN)** ve **Burak Salar** işbirliğiyle doğrudan **8-bit AVR (Arduino Uno / Nano / Mega 2560)** ve **32-bit (ESP32 / STM32)** mikrodenetleyiciler üzerindeki robotik donanımlara (Tekerlekli Araçlar, Biyonik Kelebekler, Çizgi/Market Robotları ve 6-Servolu İki Ayaklı İnsansı Teknobot) entegre edildiği resmi **Edge AI Robotik** deposudur.
+**`WERRobotics`**, **[pCwOrM/werr](https://github.com/pCwOrM/werr) (`v0.5.1`)** sabit-depolamalı (*Constant-Storage* / $O(1)$ / 24-Bayt) Sistem-1 prosedürel karar motorunun ve kanonik Karmaşık Kuadratik Sınır ($\partial\mathcal{M}$) tohumlarının (*Canonical Complex Quadratic Boundary Seeds*) **[Prenses Metin (`@PrensesMTN`)](https://github.com/PrensesMTN)** ve **Burak Salar** işbirliğiyle doğrudan **8-bit AVR (Arduino Uno / Nano / Mega 2560)** ve **32-bit (ESP8266 / ESP32 / RP2040 / STM32)** mikrodenetleyiciler üzerindeki robotik donanımlara entegre edildiği resmi **Edge AI Robotik** deposudur.
 
 Geleneksel gömülü robotik kodları (`if (mesafe > 15)` gibi sert eşikler ve `delay(400)` gibi kör beklemeler), sensör gürültüsü, simetrik köşe tuzakları ve değişen ortam koşulları karşısında kilitlenmeye (*nodal deadlock*) uğrar. Öte yandan, klasik yapay sinir ağları (TinyML ağırlık matrisleri) 2 KB SRAM'e sahip bir Arduino Uno (`ATmega328P`) üzerinde bellek darboğazına takılır.
 
-**WERR Edge AI ([`WerrCoreEdge.h`](src/WerrCoreEdge/WerrCoreEdge.h))**, ağırlık matrislerini RAM veya Flash bellekte saklamak yerine, karar sınırlarını $z_{k+1} = z_k^2 + c$ Mandelbrot dalga dinamiklerinden **sıfır dinamik bellek (`0 Byte Heap / malloc`)** ve **$< 128\text{ Byte}$ yığın (stack)** kullanımıyla çalışma anında (*on-the-fly*) sentezler.
+**WERR Edge AI ([`WerrCoreEdge.h`](src/WerrCoreEdge/WerrCoreEdge.h))**, ağırlık matrislerini RAM veya Flash bellekte saklamak yerine, karar sınırlarını $z_{k+1} = z_k^2 + c$ polinom kaçış dinamiklerinden (**Karmaşık Kuadratik Sınır Dinamikleri**, $\partial\mathcal{M}$) **sıfır dinamik bellek (`0 Byte Heap / malloc`)** ve **$< 128\text{ Byte}$ yığın (stack)** kullanımıyla çalışma anında (*on-the-fly*) sentezler.
 
 ---
 
@@ -138,7 +138,7 @@ Aşağıdaki sonuçlar, **10.000 adımlık gerçekçi Monte Carlo robotik simül
 | **Yığın (Stack) Tüketimi** | ~20 Bayt | **< 128 Bayt** (ATmega328P 2KB SRAM'inin <%6'sı) | **⚡ Donanım Çökmesine Karşı Matematiksel Güvence** |
 | **Mekanik Aşınma & Sarsıntı (Jerk)** | Sert Dijital Şok (Aniden `0` veya `240` PWM tam gaz) | Fraktal Enerjili Orantılı PWM (Yumuşak Kavisli Diferansiyel Hız) | **⚙️ Motor & Dişli Ömründe Ciddi İyileşme** |
 | **Ultrasonik Donma Koruması (Timeout)** | `pulseIn()` korumasız (1 saniyeye kadar işlemciyi kilitler) | `pulseIn(..., 20000UL)` (20 ms donanım korumalı zaman aşımı) | **⏱️ Sensör Kaynaklı Donmalar Tamamen Bitti** |
-| **Biyonik Kanat Kinematiği (Kelebek)** | Yapay ve sabit `0° - 130°` mekanik açı | Mandelbrot fazına göre değişken ($115^\circ - 140^\circ$) süzülüş | **🦋 Canlı, Biyomimetik Organik Uçuş Dinamiği** |
+| **Biyonik Kanat Kinematiği (Kelebek)** | Yapay ve sabit `0° - 130°` mekanik açı | Karmaşık Kuadratik Sınır ($\partial\mathcal{M}$) fazına göre değişken ($115^\circ - 140^\circ$) süzülüş | **🦋 Canlı, Biyomimetik Organik Uçuş Dinamiği** |
 | **Akustik / Ses Algılama Hassasiyeti** | Ortam gürültüsüne aşırı duyarlı dijital eşik | Dinamik EMA arka plan filtresi + Kasp tohum rezonansı | **🎵 Gürültüden Arındırılmış Akıllı Ritim Algısı** |
 | **Pazar / Çizgi Yönlendirme (Market)** | Kesintili ve titreşimli `delay` duraklamaları | Kesintisiz Smart-Router kadran dağılımı + LCD telemetri | **🛒 Sarsıntısız, Akıcı Otonom Navigasyon** |
 | **İki Ayaklı İnsansı Denge (Teknobot)** | Sert ivmeölçer eşikleri; yürüme adımında sahte alarm | `WERR_SEED_SECURITY_GUARD` ile dinamik postür & devrilme koruması | **🤖 Sahte Alarmsız Kararlı Denge & Flail Alarmı** |

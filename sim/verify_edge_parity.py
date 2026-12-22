@@ -4,7 +4,7 @@ verify_edge_parity.py — Hardware-in-the-Loop (HIL) Verification & Parity Suite
 Repository: https://github.com/pCwOrM/WERRobotics
 Verifies mathematical parity between the public pCwOrM/werr v0.5.1 Python engine
 and the bare-metal Arduino C/C++ WerrCoreEdge.h kernel across:
-  1. All 8 Canonical Mandelbrot Boundary Seeds
+  1. All 8 Canonical Complex Quadratic Boundary Seeds (∂M)
   2. All 4 Purpose-Built WerrConfig Parameter Profiles:
        - WERR_CFG_OBSTACLE_REFLEX   (res=6,  max_iter=18, Tripod=True, [1,1,1], lambda=0.22, beta=0.28)
        - WERR_CFG_BIONIC_KINEMATICS (res=12, max_iter=36, Tripod=True, [1,1,1], lambda=0.10, beta=0.15)
@@ -12,7 +12,7 @@ and the bare-metal Arduino C/C++ WerrCoreEdge.h kernel across:
        - WERR_CFG_ESP32_CANONICAL   (res=36, max_iter=36, Tripod=True, [1,1,1], lambda=0.10, beta=0.15)
   3. 4-Tier Gaussian Risk Kernel (centers {-0.85, +0.25, +1.15, +2.80}, sharpness=2.2)
   4. Coupled Cadence Supercritical Pitchfork Bifurcation & Softmax (temp_choice=1.25)
-  5. GAP-0331 Constructive Z/9Z Modular Invariants (Tesla 3-6-9)
+  5. GAP-0331 Constructive Z/9Z Modular Residue Ring Invariants
 """
 
 import math
@@ -365,7 +365,7 @@ def run_hil_simulations() -> dict:
     butterfly_scenarios = [
         ("Quiet Idle Soaring (Homeostatic)", 0.08, 0.20, 0.25),
         ("Double-Clap Startle Reflex",       1.45, 0.42, 1.85),
-        ("Tesla 3-6-9 Harmonic Resonance",   0.95, 0.33, 1.10),
+        ("Z/9Z Modular Residue Resonance",   0.95, 0.33, 1.10),
     ]
     butterfly_log = []
     for label, ac_delta, r_phase, risk in butterfly_scenarios:
